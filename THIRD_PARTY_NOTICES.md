@@ -1,6 +1,17 @@
+# Third-party notices
+
+This project is distributed under the GNU Affero General Public License v3.0
+or later. The following notice covers the portions derived from OpenRad.
+
+## OpenRad
+
+The Kotlin protocol engine and the Android client are derived from OpenRad
+(<https://github.com/gringoestrangeiro/openrad>).
+
 MIT License
 
 Copyright (c) 2026 estrangeiro
+
 Copyright (c) 2026 asimplestray
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
