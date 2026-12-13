@@ -52,6 +52,25 @@ written to `app/build/outputs/apk/debug/app-debug.apk`.
 Gradle resolves the Android and Kotlin libraries from Google and Maven Central.
 mise manages the JDK; it does not replace Gradle.
 
+## Versioning and releases
+
+Versions use CalVer: `YYYY.M.PATCH` for `versionName` and `YYYYMMPPP` for
+`versionCode`. The patch starts at 0 each month and increases with every release.
+The current values are committed explicitly; Gradle does not read the clock.
+
+Run the `release` workflow manually from `master`. It requires these repository
+secrets:
+
+- `RADMINVPN_KEYSTORE_BASE64`: base64-encoded JKS or PKCS12 keystore
+- `RADMINVPN_KEYSTORE_PASSWORD`
+- `RADMINVPN_KEY_ALIAS`
+- `RADMINVPN_KEY_PASSWORD`
+
+The workflow computes the next version, builds and signs the release APK, pushes
+the version commit and `vVERSION` tag, publishes the GitHub release with the APK
+and `SHA256SUMS`, then deletes its temporary workflow artifact. The normal test
+workflow does not upload artifacts.
+
 ## Languages
 
 The UI ships in English, Portuguese, Russian, Vietnamese and Simplified Chinese.

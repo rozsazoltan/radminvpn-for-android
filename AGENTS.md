@@ -87,6 +87,16 @@ JDK 17 is the supported toolchain for AGP 8.5. The debug APK is written to
 - The Android L3 bridge translates IPv4 only; no IPv6 and no LAN broadcast
   routes.
 
+## Versioning and releases
+
+- `versionName` is CalVer `YYYY.M.PATCH`; `versionCode` is `YYYYMMPPP`.
+- Bump both explicitly with `python3 scripts/bump-version.py` (UTC date; pass
+  `--date YYYY-MM-DD` when testing). Never derive versions from the build clock.
+- The manual `release` workflow on `master` bumps the version, builds a signed
+  APK, commits the bump, tags it, publishes the GitHub release, and deletes its
+  temporary workflow artifact. It requires the `RADMINVPN_*` signing secrets.
+- The normal test workflow uploads no artifacts.
+
 ## Tests
 
 - Unit tests in `app/src/test/` use JUnit4, real `org.json` and
