@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenRad</string>
+    <string name="app_name">RadminVPN for Android</string>
     <string name="nav_connect">Подключение</string>
     <string name="nav_settings">Настройки</string>
 
@@ -81,8 +81,8 @@
     <string name="interface_permission_missing">Разрешение VPN не выдано. Для адреса VPN нужен интерфейс VPN.</string>
     <string name="retry_interface">Повторить интерфейс</string>
     <string name="notification_online">В сети как %1$s · подключено участников: %2$d</string>
-    <string name="vpn_channel_id">openrad_vpn</string>
-    <string name="vpn_channel_name">OpenRad VPN</string>
-    <string name="vpn_active">OpenRad VPN активна</string>
+    <string name="vpn_channel_id">radminvpn_vpn</string>
+    <string name="vpn_channel_name">RadminVPN</string>
+    <string name="vpn_active">RadminVPN активна</string>
     <string name="version_label">Версия %1$s</string>
 </resources>

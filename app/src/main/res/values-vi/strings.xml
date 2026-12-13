@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenRad</string>
+    <string name="app_name">RadminVPN for Android</string>
     <string name="nav_connect">Kết nối</string>
     <string name="nav_settings">Cài đặt</string>
 
@@ -81,8 +81,8 @@
     <string name="interface_permission_missing">Chưa được cấp quyền VPN. Địa chỉ VPN cần giao diện VPN.</string>
     <string name="retry_interface">Thử lại giao diện</string>
     <string name="notification_online">Trực tuyến với tên %1$s · %2$d thành viên đã kết nối</string>
-    <string name="vpn_channel_id">openrad_vpn</string>
-    <string name="vpn_channel_name">OpenRad VPN</string>
-    <string name="vpn_active">OpenRad VPN đang hoạt động</string>
+    <string name="vpn_channel_id">radminvpn_vpn</string>
+    <string name="vpn_channel_name">RadminVPN</string>
+    <string name="vpn_active">RadminVPN đang hoạt động</string>
     <string name="version_label">Phiên bản %1$s</string>
 </resources>

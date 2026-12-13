@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenRad</string>
+    <string name="app_name">RadminVPN for Android</string>
     <string name="nav_connect">Connect</string>
     <string name="nav_settings">Settings</string>
 
@@ -81,8 +81,8 @@
     <string name="interface_permission_missing">VPN permission was not granted. The VPN address needs the VPN interface.</string>
     <string name="retry_interface">Retry interface</string>
     <string name="notification_online">Online as %1$s · %2$d peers connected</string>
-    <string name="vpn_channel_id">openrad_vpn</string>
-    <string name="vpn_channel_name">OpenRad VPN</string>
-    <string name="vpn_active">OpenRad VPN active</string>
+    <string name="vpn_channel_id">radminvpn_vpn</string>
+    <string name="vpn_channel_name">RadminVPN</string>
+    <string name="vpn_active">RadminVPN active</string>
     <string name="version_label">Version %1$s</string>
 </resources>

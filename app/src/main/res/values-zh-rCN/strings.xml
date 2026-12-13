@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenRad</string>
+    <string name="app_name">RadminVPN for Android</string>
     <string name="nav_connect">连接</string>
     <string name="nav_settings">设置</string>
 
@@ -81,8 +81,8 @@
     <string name="interface_permission_missing">未授予 VPN 权限。VPN 地址需要 VPN 接口。</string>
     <string name="retry_interface">重试接口</string>
     <string name="notification_online">在线：%1$s · %2$d 个已连接对端</string>
-    <string name="vpn_channel_id">openrad_vpn</string>
-    <string name="vpn_channel_name">OpenRad VPN</string>
-    <string name="vpn_active">OpenRad VPN 已启用</string>
+    <string name="vpn_channel_id">radminvpn_vpn</string>
+    <string name="vpn_channel_name">RadminVPN</string>
+    <string name="vpn_active">RadminVPN 已启用</string>
     <string name="version_label">版本 %1$s</string>
 </resources>

@@ -7,15 +7,15 @@ plugins {
 }
 
 android {
-    namespace = "com.openrad.mobile"
+    namespace = "com.rozsazoltan.radminvpn"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.openrad.mobile"
+        applicationId = "com.rozsazoltan.radminvpn"
         minSdk = 26
         targetSdk = 34
-        versionCode = 10
-        versionName = "2.4.0"
+        versionCode = 1
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -25,10 +25,10 @@ android {
 
     // Release signing stays outside the repo: pass a properties file
     // (storeFile, storePassword, keyAlias, keyPassword) with
-    // -Popenrad.signingProperties=PATH or OPENRAD_SIGNING_PROPERTIES=PATH.
+    // -Pradminvpn.signingProperties=PATH or RADMINVPN_SIGNING_PROPERTIES=PATH.
     // Without it, assembleRelease produces an unsigned APK.
-    val signingFile = ((findProperty("openrad.signingProperties") as String?)
-        ?: System.getenv("OPENRAD_SIGNING_PROPERTIES"))?.let(::File)
+    val signingFile = ((findProperty("radminvpn.signingProperties") as String?)
+        ?: System.getenv("RADMINVPN_SIGNING_PROPERTIES"))?.let(::File)
     val releaseSigning = signingFile?.takeIf { it.isFile }?.let { file ->
         Properties().apply { file.inputStream().use(::load) }
     }

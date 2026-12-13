@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "OpenRad Mobile"
+rootProject.name = "RadminVPN for Android"
 include(":app")

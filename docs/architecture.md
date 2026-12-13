@@ -2,7 +2,7 @@
 
 The app is a single Android module with three layers.
 
-## Engine (`app/src/main/java/com/openrad/mobile/engine/`)
+## Engine (`app/src/main/java/com/rozsazoltan/radminvpn/engine/`)
 
 Pure Kotlin, no Android imports, JVM-tested. It implements the Radmin VPN wire
 protocol: TLV wire format, RSA/SH handshake, encrypted channels, membership and
@@ -12,7 +12,7 @@ frames peers expect.
 
 ## Service (`.../vpn/`)
 
-`OpenRadVpnService` is a foreground `VpnService` that owns the L3 TUN
+`RadminVpnService` is a foreground `VpnService` that owns the L3 TUN
 (`26.0.0.0/8`, MTU 1500). It creates the engine through `EngineHost`, the single
 process-wide owner, and calls `protect()` on engine sockets so they bypass the
 tunnel. Closing the UI keeps the session; Disconnect stops it.

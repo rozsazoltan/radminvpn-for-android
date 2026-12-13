@@ -1,4 +1,4 @@
-# AGENTS.md — OpenRad Mobile (Android)
+# AGENTS.md — RadminVPN for Android
 
 ## Stack
 
@@ -6,12 +6,12 @@ Kotlin + Jetpack Compose (Material3) + Navigation Compose. Min SDK 26, target/co
 
 ## Structure and where to change things
 
-- `app/src/main/java/com/openrad/mobile/model/Models.kt` — UI snapshot, network view, settings.
+- `app/src/main/java/com/rozsazoltan/radminvpn/model/Models.kt` — UI snapshot, network view, settings.
 - `engine/` — pure-Kotlin protocol engine: `Wire` (TLV), `Crypto` (CChannel/RSession/SH), `Protocol` (login, membership, network operations), `Tunnel` (envelopes, ARP, `L3Bridge`), `Transport` (framed peer channels), `Udp`, `Engine` (control, peers, RTT). Wire-format changes require a vector/test.
 - `data/` — `VpnRepository` (interface), `EngineRepository` (real, via `vpn/EngineHost`), `AndroidStores`/`Codecs` (persistence), `PreferenceTransactions`. UI only talks to the interface.
 - `ui/screens/` — exactly two destinations: `Connect`, `Settings`. Reusable components in `ui/components/`.
-- `ui/OpenRadViewModel.kt` — root ViewModel; one repository per process.
-- `vpn/OpenRadVpnService.kt` — foreground VpnService (`specialUse`): L3 TUN 26.0.0.0/8 MTU 1500 via `VpnService.Builder` + `ParcelFileDescriptor` read with `poll(2)`; engine sockets go through `protect()`. `vpn/EngineHost.kt` is the single owner of the engine in the process. Never open `/dev/net/tun` directly.
+- `ui/AppViewModel.kt` — root ViewModel; one repository per process.
+- `vpn/RadminVpnService.kt` — foreground VpnService (`specialUse`): L3 TUN 26.0.0.0/8 MTU 1500 via `VpnService.Builder` + `ParcelFileDescriptor` read with `poll(2)`; engine sockets go through `protect()`. `vpn/EngineHost.kt` is the single owner of the engine in the process. Never open `/dev/net/tun` directly.
 - `ui/theme/Theme.kt` — fixed palette (`BG #0D1219`, `SURFACE #141B25`, `RAISED #1A232F`, `BORDER #273341`, `TEXT #E6EDF4`, `MUTED #8D9DB0`, `MINT #62E2B5`, `BLUE #84A4FF`, `AMBER #F4BE64`, `RED #F8828F`). Do not invent a palette.
 - `res/values*/strings.xml` — en/pt/ru/vi/zh. Every new string goes into all five files with identical keys and placeholders (enforced by `LocalizationTest`).
 
