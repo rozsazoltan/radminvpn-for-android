@@ -20,8 +20,8 @@ android {
         applicationId = "com.rozsazoltan.radminvpn"
         minSdk = 26
         targetSdk = 34
-        versionCode = 202612000
-        versionName = "2026.12.0"
+        versionCode = 202612001
+        versionName = "2026.12.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
