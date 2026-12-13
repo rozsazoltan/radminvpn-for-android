@@ -6,6 +6,12 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val thirdPartyNoticesDir = layout.buildDirectory.dir("generated/thirdPartyNotices")
+val copyThirdPartyNotices = tasks.register<Copy>("copyThirdPartyNotices") {
+    from(rootProject.file("THIRD_PARTY_NOTICES.md"))
+    into(thirdPartyNoticesDir)
+}
+
 android {
     namespace = "com.rozsazoltan.radminvpn"
     compileSdk = 34
@@ -66,12 +72,15 @@ android {
     buildFeatures {
         compose = true
     }
+    sourceSets["main"].assets.srcDir(thirdPartyNoticesDir)
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
 }
+
+tasks.named("preBuild") { dependsOn(copyThirdPartyNotices) }
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.09.00")

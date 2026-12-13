@@ -85,4 +85,7 @@
     <string name="vpn_channel_name">RadminVPN</string>
     <string name="vpn_active">RadminVPN ativa</string>
     <string name="version_label">Versão %1$s</string>
+    <string name="settings_third_party_notices">Avisos de terceiros</string>
+    <string name="third_party_notices_unavailable">O arquivo de avisos está ausente desta compilação.</string>
+    <string name="close">Fechar</string>
 </resources>

@@ -85,4 +85,7 @@
     <string name="vpn_channel_name">RadminVPN</string>
     <string name="vpn_active">RadminVPN активна</string>
     <string name="version_label">Версия %1$s</string>
+    <string name="settings_third_party_notices">Уведомления третьих сторон</string>
+    <string name="third_party_notices_unavailable">Файл уведомлений отсутствует в этой сборке.</string>
+    <string name="close">Закрыть</string>
 </resources>

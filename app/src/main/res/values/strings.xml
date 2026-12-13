@@ -85,4 +85,7 @@
     <string name="vpn_channel_name">RadminVPN</string>
     <string name="vpn_active">RadminVPN active</string>
     <string name="version_label">Version %1$s</string>
+    <string name="settings_third_party_notices">Third-party notices</string>
+    <string name="third_party_notices_unavailable">The notice file is missing from this build.</string>
+    <string name="close">Close</string>
 </resources>

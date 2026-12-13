@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -47,6 +50,7 @@ fun SettingsScreen(vm: AppViewModel) {
     var name by remember(current.nodeName) { mutableStateOf(current.nodeName) }
     var langMenu by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
+    var showNotices by remember { mutableStateOf(false) }
     val nameValid = runCatching { Protocol.validateNodeName(name.trim()) }.isSuccess
 
     LazyColumn(
@@ -141,12 +145,16 @@ fun SettingsScreen(vm: AppViewModel) {
             val version = remember {
                 runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
             }
-            Text(
-                stringResource(R.string.version_label, version ?: "-"),
-                style = MaterialTheme.typography.bodySmall,
-                color = Muted,
-                modifier = Modifier.padding(bottom = 24.dp),
-            )
+            Column(Modifier.padding(bottom = 24.dp)) {
+                TextButton(onClick = { showNotices = true }) {
+                    Text(stringResource(R.string.settings_third_party_notices))
+                }
+                Text(
+                    stringResource(R.string.version_label, version ?: "-"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Muted,
+                )
+            }
         }
     }
 
@@ -166,7 +174,34 @@ fun SettingsScreen(vm: AppViewModel) {
             },
         )
     }
+
+    if (showNotices) {
+        val context = LocalContext.current
+        val notice = remember { plainNotice(readThirdPartyNotices(context)) }
+        AlertDialog(
+            onDismissRequest = { showNotices = false },
+            title = { Text(stringResource(R.string.settings_third_party_notices)) },
+            text = {
+                Text(
+                    notice.ifBlank { stringResource(R.string.third_party_notices_unavailable) },
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showNotices = false }) { Text(stringResource(R.string.close)) }
+            },
+        )
+    }
 }
+
+private fun readThirdPartyNotices(context: android.content.Context): String = runCatching {
+    context.assets.open("THIRD_PARTY_NOTICES.md").bufferedReader().use { it.readText() }
+}.getOrDefault("")
+
+private fun plainNotice(markdown: String): String = markdown.lineSequence()
+    .map { it.removePrefix("## ").removePrefix("# ") }
+    .joinToString("\n")
 
 @Composable
 private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
