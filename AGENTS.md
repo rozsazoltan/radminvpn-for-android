@@ -13,11 +13,14 @@ Kotlin in `engine/` with no JNI and no Android imports.
 - `engine/`: pure Kotlin protocol engine. `Wire` (TLV), `Crypto`
   (CChannel/RSession/SH), `Protocol` (login, membership, network operations),
   `Tunnel` (envelopes, ARP, `L3Bridge`), `Transport` (framed peer channels),
-  `Udp` and `Engine` (control, peers, RTT). Wire-format changes require a
-  vector or test.
+  `Udp` and `Engine` (control, peers, RTT). Engine events are typed in
+  `EngineEvent.kt`; wire-format changes require a vector or test.
 - `data/`: `VpnRepository` (interface), `EngineRepository` (real, through
   `vpn/EngineHost`), `AndroidStores`/`Codecs` (persistence) and
-  `PreferenceTransactions`. The UI talks only to the interface.
+  `PreferenceTransactions`. The repository localizes `EngineEvent` messages for
+  the activity list. The UI talks only to the interface.
+- `util/`: validation in `Format.kt`; `Localization.kt` builds a context for the
+  selected in-app language (including notifications and activity messages).
 - `ui/screens/`: exactly two destinations, `Connect` and `Settings`. Reusable
   components live in `ui/components/`.
 - `ui/AppViewModel.kt`: root ViewModel; one repository per process.
@@ -36,14 +39,23 @@ Kotlin in `engine/` with no JNI and no Android imports.
 
 ## Build, test and run
 
-Run from the repository root:
+The repository pins JDK 17 in `.mise.toml`. Run from the repository root:
+
+```sh
+mise install
+mise exec -- ./gradlew :app:testDebugUnitTest
+mise exec -- ./gradlew :app:assembleDebug
+mise exec -- ./gradlew :app:lintDebug
+```
+
+On Windows PowerShell, replace `./gradlew` with `.\gradlew.bat`. The setup
+script below installs the Android SDK on Linux and macOS; on Windows use Android
+Studio or `sdkmanager` and set `ANDROID_HOME`.
 
 ```sh
 ./scripts/setup-android-sdk.sh     # once; installs cmdline-tools + platform-34 + build-tools
-./scripts/build.sh                 # ./gradlew :app:assembleDebug
-./gradlew :app:testDebugUnitTest   # headless unit tests (required before PR)
+./scripts/build.sh                 # debug APK in app/build/outputs/apk/debug/
 ./scripts/install-debug.sh         # adb install -r app-debug.apk
-./gradlew :app:lintDebug           # lint (when available in CI)
 ```
 
 Do not commit `local.properties`, `*.jks`, `build/`, `.gradle/` or `.idea/`.
@@ -80,7 +92,8 @@ JDK 17 is the supported toolchain for AGP 8.5. The debug APK is written to
 - Unit tests in `app/src/test/` use JUnit4, real `org.json` and
   coroutines-test. They cover the engine protocol with a synthetic SH server,
   `L3Bridge`, loopback peer channels, codecs, localization parity and
-  preference transactions.
+  preference transactions. `LocalizationTest` checks strings and plurals across
+  all five locales, including placeholders.
 - Integration tests use only `127.0.0.1` and a test RSA key
   (`EngineConfig.modulus`). They never contact the real service or register
   identities.

@@ -30,7 +30,9 @@
     <string name="role_owner">所有者</string>
     <string name="role_member">成员</string>
     <string name="role_pending">等待批准</string>
-    <string name="members_count">%1$d 名成员</string>
+    <plurals name="members_count">
+        <item quantity="other">%1$d 名成员</item>
+    </plurals>
     <string name="confirm_leave_title">退出 %1$s？</string>
     <string name="confirm_leave_desc">以后可以再次加入。</string>
     <string name="join_pending">%1$s：已加入，等待管理员批准</string>
@@ -80,7 +82,9 @@
     <string name="interface_failed">无法创建 VPN 接口。</string>
     <string name="interface_permission_missing">未授予 VPN 权限。VPN 地址需要 VPN 接口。</string>
     <string name="retry_interface">重试接口</string>
-    <string name="notification_online">在线：%1$s · %2$d 个已连接对端</string>
+    <plurals name="notification_online">
+        <item quantity="other">在线：%1$s · %2$d 个已连接对端</item>
+    </plurals>
     <string name="vpn_channel_id">radminvpn_vpn</string>
     <string name="vpn_channel_name">RadminVPN</string>
     <string name="vpn_active">RadminVPN 已启用</string>
@@ -88,4 +92,18 @@
     <string name="settings_third_party_notices">第三方声明</string>
     <string name="third_party_notices_unavailable">此版本缺少声明文件。</string>
     <string name="close">关闭</string>
+    <string name="settings_slider_value">%1$s: %2$d</string>
+    <string name="event_wifi_direct">Wi-Fi 网络：已启用直连路径。</string>
+    <string name="event_wifi_relay_only">非 Wi-Fi：已禁用直连路径，仅使用中继。</string>
+    <string name="event_registering">正在注册此设备…</string>
+    <string name="event_registered">设备已注册。</string>
+    <string name="event_online">在线：%1$s。</string>
+    <string name="event_redirected">服务器已将会话重定向到 %1$s。</string>
+    <string name="event_registration_failed">注册失败：%1$s</string>
+    <string name="event_connection_failed">连接失败：%1$s</string>
+    <string name="event_connection_lost">连接丢失：%1$s。正在重试…</string>
+    <string name="event_relay_disabled">服务拒绝后，已禁用传入对端的中继请求。</string>
+    <string name="event_peer_connected">%1$s：已连接 · %2$s</string>
+    <string name="event_peer_connected_incoming">%1$s：已连接 · %2$s（传入）</string>
+    <string name="event_peer_error">%1$s：%2$s</string>
 </resources>

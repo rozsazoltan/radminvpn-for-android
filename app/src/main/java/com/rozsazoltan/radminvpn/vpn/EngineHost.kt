@@ -4,6 +4,7 @@ import android.content.Context
 import com.rozsazoltan.radminvpn.data.EncryptedIdentityStore
 import com.rozsazoltan.radminvpn.engine.Engine
 import com.rozsazoltan.radminvpn.engine.EngineConfig
+import com.rozsazoltan.radminvpn.engine.EngineEvent
 import com.rozsazoltan.radminvpn.engine.EngineListener
 import com.rozsazoltan.radminvpn.engine.EngineState
 import com.rozsazoltan.radminvpn.engine.IdentityStore
@@ -24,7 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 object EngineHost {
     data class InterfaceStatus(val ready: Boolean = false, val error: String? = null)
-    data class Event(val message: String, val error: Boolean)
+    data class Event(val event: EngineEvent)
 
     private val _state = MutableStateFlow(EngineState())
     val state: StateFlow<EngineState> = _state.asStateFlow()
@@ -58,8 +59,8 @@ object EngineHost {
             if (engineGeneration == generation) _state.value = state
         }
 
-        override fun onEvent(message: String, error: Boolean) {
-            if (engineGeneration == generation) _events.tryEmit(Event(message, error))
+        override fun onEvent(event: EngineEvent) {
+            if (engineGeneration == generation) _events.tryEmit(Event(event))
         }
 
         override fun onPacket(packet: ByteArray) {
@@ -140,9 +141,5 @@ object EngineHost {
     fun setInterface(ready: Boolean, error: String?) {
         _interface.value = InterfaceStatus(ready, error)
         engine?.tunAttached = ready
-    }
-
-    fun emit(message: String, error: Boolean = false) {
-        _events.tryEmit(Event(message, error))
     }
 }

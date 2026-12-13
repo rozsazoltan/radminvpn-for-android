@@ -30,7 +30,11 @@
     <string name="role_owner">Proprietário</string>
     <string name="role_member">Membro</string>
     <string name="role_pending">Aguardando aprovação</string>
-    <string name="members_count">%1$d membros</string>
+    <plurals name="members_count">
+        <item quantity="one">%1$d membro</item>
+        <item quantity="many">%1$d membros</item>
+        <item quantity="other">%1$d membros</item>
+    </plurals>
     <string name="confirm_leave_title">Sair de %1$s?</string>
     <string name="confirm_leave_desc">Você pode entrar novamente depois.</string>
     <string name="join_pending">%1$s: entrou, aguardando aprovação do administrador</string>
@@ -80,7 +84,11 @@
     <string name="interface_failed">Não foi possível criar a interface VPN.</string>
     <string name="interface_permission_missing">A permissão de VPN não foi concedida. O endereço VPN precisa da interface VPN.</string>
     <string name="retry_interface">Tentar interface novamente</string>
-    <string name="notification_online">Online como %1$s · %2$d pares conectados</string>
+    <plurals name="notification_online">
+        <item quantity="one">Online como %1$s · %2$d par conectado</item>
+        <item quantity="many">Online como %1$s · %2$d pares conectados</item>
+        <item quantity="other">Online como %1$s · %2$d pares conectados</item>
+    </plurals>
     <string name="vpn_channel_id">radminvpn_vpn</string>
     <string name="vpn_channel_name">RadminVPN</string>
     <string name="vpn_active">RadminVPN ativa</string>
@@ -88,4 +96,18 @@
     <string name="settings_third_party_notices">Avisos de terceiros</string>
     <string name="third_party_notices_unavailable">O arquivo de avisos está ausente desta compilação.</string>
     <string name="close">Fechar</string>
+    <string name="settings_slider_value">%1$s: %2$d</string>
+    <string name="event_wifi_direct">Rede Wi-Fi: caminhos diretos ativados.</string>
+    <string name="event_wifi_relay_only">Fora do Wi-Fi: caminhos diretos desativados, somente relay.</string>
+    <string name="event_registering">Registrando este dispositivo…</string>
+    <string name="event_registered">Dispositivo registrado.</string>
+    <string name="event_online">Online como %1$s.</string>
+    <string name="event_redirected">O servidor redirecionou a sessão para %1$s.</string>
+    <string name="event_registration_failed">Falha no registro: %1$s</string>
+    <string name="event_connection_failed">Falha na conexão: %1$s</string>
+    <string name="event_connection_lost">Conexão perdida: %1$s. Tentando novamente…</string>
+    <string name="event_relay_disabled">Solicitações de relay para pares de entrada desativadas após uma recusa do serviço.</string>
+    <string name="event_peer_connected">%1$s: conectado · %2$s</string>
+    <string name="event_peer_connected_incoming">%1$s: conectado · %2$s (entrada)</string>
+    <string name="event_peer_error">%1$s: %2$s</string>
 </resources>

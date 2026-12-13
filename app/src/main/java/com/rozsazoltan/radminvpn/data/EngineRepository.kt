@@ -1,15 +1,18 @@
 package com.rozsazoltan.radminvpn.data
 
 import android.content.Context
+import androidx.annotation.StringRes
 import com.rozsazoltan.radminvpn.R
 import com.rozsazoltan.radminvpn.engine.CommandResult
 import com.rozsazoltan.radminvpn.engine.Engine
+import com.rozsazoltan.radminvpn.engine.EngineEvent
 import com.rozsazoltan.radminvpn.engine.EngineState
 import com.rozsazoltan.radminvpn.engine.NetworkOperation
 import com.rozsazoltan.radminvpn.model.ActivityEvent
 import com.rozsazoltan.radminvpn.model.AppSettings
 import com.rozsazoltan.radminvpn.model.ConnectionStatus
 import com.rozsazoltan.radminvpn.model.Snapshot
+import com.rozsazoltan.radminvpn.util.localizedContext
 import com.rozsazoltan.radminvpn.vpn.EngineHost
 import com.rozsazoltan.radminvpn.vpn.RadminVpnService
 import kotlinx.coroutines.CompletableDeferred
@@ -60,9 +63,31 @@ class EngineRepository(
 
     init {
         scope.launch {
-            EngineHost.events.collect { push(it.message, it.error) }
+            EngineHost.events.collect { push(localize(it.event), it.event.error) }
         }
-        if (prefs.hasCorruptValues()) push(app.getString(R.string.preferences_repaired), true)
+        if (prefs.hasCorruptValues()) push(text(R.string.preferences_repaired), true)
+    }
+
+    private fun text(@StringRes id: Int, vararg args: Any): String =
+        localizedContext(app, _settings.value.language).getString(id, *args)
+
+    private fun localize(event: EngineEvent): String = when (event) {
+        EngineEvent.WifiDirect -> text(R.string.event_wifi_direct)
+        EngineEvent.WifiRelayOnly -> text(R.string.event_wifi_relay_only)
+        EngineEvent.Registering -> text(R.string.event_registering)
+        EngineEvent.Registered -> text(R.string.event_registered)
+        is EngineEvent.Online -> text(R.string.event_online, event.vip)
+        is EngineEvent.Redirected -> text(R.string.event_redirected, event.host)
+        is EngineEvent.RegistrationFailed -> text(R.string.event_registration_failed, event.detail)
+        is EngineEvent.ConnectionFailed -> text(R.string.event_connection_failed, event.detail)
+        is EngineEvent.ConnectionLost -> text(R.string.event_connection_lost, event.detail)
+        EngineEvent.RelayDisabled -> text(R.string.event_relay_disabled)
+        is EngineEvent.PeerConnected -> text(
+            if (event.incoming) R.string.event_peer_connected_incoming else R.string.event_peer_connected,
+            event.name,
+            event.transport,
+        )
+        is EngineEvent.PeerIssue -> text(R.string.event_peer_error, event.name, event.detail)
     }
 
     private fun push(text: String, isError: Boolean = false) {
@@ -72,7 +97,7 @@ class EngineRepository(
     private fun engine(): Engine? = EngineHost.engine?.takeIf { it.isRunning }
 
     private suspend fun await(block: (Engine, (CommandResult) -> Unit) -> Unit): CommandResult {
-        val e = engine() ?: return CommandResult.Failed(app.getString(R.string.error_not_connected))
+        val e = engine() ?: return CommandResult.Failed(text(R.string.error_not_connected))
         val deferred = CompletableDeferred<CommandResult>()
         block(e) { deferred.complete(it) }
         return deferred.await()
@@ -87,7 +112,7 @@ class EngineRepository(
     }
 
     override suspend fun retryInterface() {
-        if (engine() == null) return push(app.getString(R.string.error_not_connected), true)
+        if (engine() == null) return push(text(R.string.error_not_connected), true)
         RadminVpnService.send(app, RadminVpnService.ACTION_RETRY_INTERFACE)
     }
 
@@ -106,14 +131,14 @@ class EngineRepository(
         when (result) {
             is CommandResult.Network -> when (val o = result.outcome) {
                 is NetworkOperation.Outcome.Joined -> if (o.pendingApproval) {
-                    push(app.getString(R.string.join_pending, name))
+                    push(text(R.string.join_pending, name))
                 } else {
-                    push(app.getString(R.string.join_done, name))
+                    push(text(R.string.join_done, name))
                 }
-                is NetworkOperation.Outcome.Created -> push(app.getString(R.string.join_done, name))
+                is NetworkOperation.Outcome.Created -> push(text(R.string.join_done, name))
                 is NetworkOperation.Outcome.Removed -> Unit
             }
-            is CommandResult.Failed -> push(app.getString(R.string.join_failed, name, result.message), true)
+            is CommandResult.Failed -> push(text(R.string.join_failed, name, result.message), true)
             else -> Unit
         }
     }
@@ -121,8 +146,8 @@ class EngineRepository(
     override suspend fun leaveNetwork(networkId: String) {
         val name = EngineHost.state.value.networks.firstOrNull { it.networkId == networkId }?.name ?: networkId
         when (val r = await { e, done -> e.leave(networkId, done) }) {
-            is CommandResult.Failed -> push(app.getString(R.string.leave_failed, name, r.message), true)
-            else -> push(app.getString(R.string.leave_done, name))
+            is CommandResult.Failed -> push(text(R.string.leave_failed, name, r.message), true)
+            else -> push(text(R.string.leave_done, name))
         }
     }
 
@@ -132,13 +157,13 @@ class EngineRepository(
             prefs::saveSettings,
             { next.normalized() },
             { EngineHost.updateConfig(RadminVpnService.engineConfig(it)) },
-        ) ?: return push(app.getString(R.string.preferences_save_failed), true)
+        ) ?: return push(text(R.string.preferences_save_failed), true)
         val previous = change.previous
         val normalized = change.current
-        push(app.getString(R.string.settings_saved))
+        push(text(R.string.settings_saved))
         if (previous.nodeName != normalized.nodeName && engine() != null) {
             // Same as the daemon's Rename: keep the identity, reconnect with the new name.
-            push(app.getString(R.string.rename_reconnecting))
+            push(text(R.string.rename_reconnecting))
             // The service restarts the engine itself, so its watcher cannot tear down the new one.
             RadminVpnService.send(app, RadminVpnService.ACTION_RECONNECT)
         }
@@ -150,7 +175,7 @@ class EngineRepository(
             EngineHost.identityStore(app).clear()
         }
         RadminVpnService.send(app, RadminVpnService.ACTION_DISCONNECT)
-        push(app.getString(R.string.identity_reset_done))
+        push(text(R.string.identity_reset_done))
     }
 }
 

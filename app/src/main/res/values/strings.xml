@@ -30,7 +30,10 @@
     <string name="role_owner">Owner</string>
     <string name="role_member">Member</string>
     <string name="role_pending">Awaiting approval</string>
-    <string name="members_count">%1$d members</string>
+    <plurals name="members_count">
+        <item quantity="one">%1$d member</item>
+        <item quantity="other">%1$d members</item>
+    </plurals>
     <string name="confirm_leave_title">Leave %1$s?</string>
     <string name="confirm_leave_desc">You can join it again later.</string>
     <string name="join_pending">%1$s: joined, awaiting administrator approval</string>
@@ -80,7 +83,10 @@
     <string name="interface_failed">Could not create the VPN interface.</string>
     <string name="interface_permission_missing">VPN permission was not granted. The VPN address needs the VPN interface.</string>
     <string name="retry_interface">Retry interface</string>
-    <string name="notification_online">Online as %1$s · %2$d peers connected</string>
+    <plurals name="notification_online">
+        <item quantity="one">Online as %1$s · %2$d peer connected</item>
+        <item quantity="other">Online as %1$s · %2$d peers connected</item>
+    </plurals>
     <string name="vpn_channel_id">radminvpn_vpn</string>
     <string name="vpn_channel_name">RadminVPN</string>
     <string name="vpn_active">RadminVPN active</string>
@@ -88,4 +94,18 @@
     <string name="settings_third_party_notices">Third-party notices</string>
     <string name="third_party_notices_unavailable">The notice file is missing from this build.</string>
     <string name="close">Close</string>
+    <string name="settings_slider_value">%1$s: %2$d</string>
+    <string name="event_wifi_direct">Wi-Fi network: direct paths enabled.</string>
+    <string name="event_wifi_relay_only">Not on Wi-Fi: direct paths disabled, relay only.</string>
+    <string name="event_registering">Registering this device…</string>
+    <string name="event_registered">Device registered.</string>
+    <string name="event_online">Online as %1$s.</string>
+    <string name="event_redirected">Server redirected the session to %1$s.</string>
+    <string name="event_registration_failed">Registration failed: %1$s</string>
+    <string name="event_connection_failed">Connection failed: %1$s</string>
+    <string name="event_connection_lost">Connection lost: %1$s. Retrying…</string>
+    <string name="event_relay_disabled">Relay requests for incoming peers disabled after a service refusal.</string>
+    <string name="event_peer_connected">%1$s: connected · %2$s</string>
+    <string name="event_peer_connected_incoming">%1$s: connected · %2$s (incoming)</string>
+    <string name="event_peer_error">%1$s: %2$s</string>
 </resources>
