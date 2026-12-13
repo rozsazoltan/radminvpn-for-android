@@ -5,7 +5,7 @@ build/
 */build/
 local.properties
 
-# Artefatos e assinatura (nunca commitar chaves)
+# Artifacts and signing (never commit keys)
 *.apk
 *.aab
 *.ap_
@@ -13,18 +13,18 @@ local.properties
 *.keystore
 keystore.properties
 
-# IDE / SO
+# IDE / OS
 .idea/
 *.iml
 .vscode/
 .DS_Store
 Thumbs.db
 
-# SDK/emulador locais
+# Local SDK and emulator files
 sdk/
 *.avd/
 
-# Dados locais: identidades, capturas, relatórios (ver AGENTS.md › Segurança)
+# Local data: identities, captures, reports (see AGENTS.md, Security)
 profiles/
 captures/
 reports/

@@ -9,6 +9,7 @@ on:
       - 'gradle/**'
       - '*.gradle.kts'
       - 'gradle.properties'
+      - 'gradlew'
       - 'scripts/**'
       - '.github/workflows/android-preview.yml'
   workflow_dispatch:

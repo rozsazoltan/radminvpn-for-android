@@ -30,7 +30,12 @@
     <string name="role_owner">Владелец</string>
     <string name="role_member">Участник</string>
     <string name="role_pending">Ожидает одобрения</string>
-    <string name="members_count">участников: %1$d</string>
+    <plurals name="members_count">
+        <item quantity="one">%1$d участник</item>
+        <item quantity="few">%1$d участника</item>
+        <item quantity="many">%1$d участников</item>
+        <item quantity="other">%1$d участника</item>
+    </plurals>
     <string name="confirm_leave_title">Покинуть %1$s?</string>
     <string name="confirm_leave_desc">Вы сможете войти снова позже.</string>
     <string name="join_pending">%1$s: вход выполнен, ожидается одобрение администратора</string>
@@ -80,7 +85,12 @@
     <string name="interface_failed">Не удалось создать интерфейс VPN.</string>
     <string name="interface_permission_missing">Разрешение VPN не выдано. Для адреса VPN нужен интерфейс VPN.</string>
     <string name="retry_interface">Повторить интерфейс</string>
-    <string name="notification_online">В сети как %1$s · подключено участников: %2$d</string>
+    <plurals name="notification_online">
+        <item quantity="one">В сети как %1$s · подключён %2$d участник</item>
+        <item quantity="few">В сети как %1$s · подключено %2$d участника</item>
+        <item quantity="many">В сети как %1$s · подключено %2$d участников</item>
+        <item quantity="other">В сети как %1$s · подключено %2$d участника</item>
+    </plurals>
     <string name="vpn_channel_id">radminvpn_vpn</string>
     <string name="vpn_channel_name">RadminVPN</string>
     <string name="vpn_active">RadminVPN активна</string>
@@ -88,4 +98,18 @@
     <string name="settings_third_party_notices">Уведомления третьих сторон</string>
     <string name="third_party_notices_unavailable">Файл уведомлений отсутствует в этой сборке.</string>
     <string name="close">Закрыть</string>
+    <string name="settings_slider_value">%1$s: %2$d</string>
+    <string name="event_wifi_direct">Сеть Wi-Fi: прямые пути включены.</string>
+    <string name="event_wifi_relay_only">Не Wi-Fi: прямые пути отключены, только ретранслятор.</string>
+    <string name="event_registering">Регистрация устройства…</string>
+    <string name="event_registered">Устройство зарегистрировано.</string>
+    <string name="event_online">В сети как %1$s.</string>
+    <string name="event_redirected">Сервер перенаправил сеанс на %1$s.</string>
+    <string name="event_registration_failed">Ошибка регистрации: %1$s</string>
+    <string name="event_connection_failed">Ошибка подключения: %1$s</string>
+    <string name="event_connection_lost">Соединение потеряно: %1$s. Повторная попытка…</string>
+    <string name="event_relay_disabled">Запросы ретрансляции для входящих участников отключены после отказа службы.</string>
+    <string name="event_peer_connected">%1$s: подключено · %2$s</string>
+    <string name="event_peer_connected_incoming">%1$s: подключено · %2$s (входящее)</string>
+    <string name="event_peer_error">%1$s: %2$s</string>
 </resources>

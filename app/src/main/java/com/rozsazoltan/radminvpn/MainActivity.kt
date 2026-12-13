@@ -1,10 +1,10 @@
 package com.rozsazoltan.radminvpn
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.content.res.Resources
 import android.net.VpnService
 import android.os.Build
@@ -42,14 +42,14 @@ import com.rozsazoltan.radminvpn.ui.AppViewModel
 import com.rozsazoltan.radminvpn.ui.screens.ConnectScreen
 import com.rozsazoltan.radminvpn.ui.screens.SettingsScreen
 import com.rozsazoltan.radminvpn.ui.theme.RadminVpnTheme
-import java.util.Locale
+import com.rozsazoltan.radminvpn.util.localizedContext
 
 class MainActivity : ComponentActivity() {
     private lateinit var vm: AppViewModel
 
-    private val vpnConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        // Even without consent the control session runs; the service reports the missing interface.
-        vm.connect()
+    private val vpnConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        // A cancelled consent dialog leaves the app idle; the next Connect asks again.
+        if (result.resultCode == Activity.RESULT_OK) vm.connect()
     }
 
     private val notifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -128,15 +128,12 @@ private fun Localized(language: String, content: @Composable () -> Unit) {
     val base = LocalContext.current
     val configuration = LocalConfiguration.current
     val context = remember(base, configuration, language) {
-        if (language == "system") {
+        val localized = localizedContext(base, language)
+        if (localized === base) {
             base
         } else {
-            val localizedConfig = Configuration(configuration).apply {
-                setLocale(if (language == "zh") Locale.SIMPLIFIED_CHINESE else Locale(language))
-            }
-            val resources = base.createConfigurationContext(localizedConfig).resources
             object : ContextWrapper(base) {
-                override fun getResources(): Resources = resources
+                override fun getResources(): Resources = localized.resources
             } as Context
         }
     }

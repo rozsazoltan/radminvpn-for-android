@@ -30,7 +30,9 @@
     <string name="role_owner">Chủ sở hữu</string>
     <string name="role_member">Thành viên</string>
     <string name="role_pending">Đang chờ phê duyệt</string>
-    <string name="members_count">%1$d thành viên</string>
+    <plurals name="members_count">
+        <item quantity="other">%1$d thành viên</item>
+    </plurals>
     <string name="confirm_leave_title">Rời %1$s?</string>
     <string name="confirm_leave_desc">Bạn có thể tham gia lại sau.</string>
     <string name="join_pending">%1$s: đã tham gia, đang chờ quản trị viên phê duyệt</string>
@@ -80,7 +82,9 @@
     <string name="interface_failed">Không thể tạo giao diện VPN.</string>
     <string name="interface_permission_missing">Chưa được cấp quyền VPN. Địa chỉ VPN cần giao diện VPN.</string>
     <string name="retry_interface">Thử lại giao diện</string>
-    <string name="notification_online">Trực tuyến với tên %1$s · %2$d thành viên đã kết nối</string>
+    <plurals name="notification_online">
+        <item quantity="other">Trực tuyến với tên %1$s · %2$d thành viên đã kết nối</item>
+    </plurals>
     <string name="vpn_channel_id">radminvpn_vpn</string>
     <string name="vpn_channel_name">RadminVPN</string>
     <string name="vpn_active">RadminVPN đang hoạt động</string>
@@ -88,4 +92,18 @@
     <string name="settings_third_party_notices">Thông báo bên thứ ba</string>
     <string name="third_party_notices_unavailable">Tệp thông báo không có trong bản dựng này.</string>
     <string name="close">Đóng</string>
+    <string name="settings_slider_value">%1$s: %2$d</string>
+    <string name="event_wifi_direct">Mạng Wi-Fi: đã bật đường trực tiếp.</string>
+    <string name="event_wifi_relay_only">Không phải Wi-Fi: đã tắt đường trực tiếp, chỉ dùng relay.</string>
+    <string name="event_registering">Đang đăng ký thiết bị…</string>
+    <string name="event_registered">Thiết bị đã được đăng ký.</string>
+    <string name="event_online">Trực tuyến với tên %1$s.</string>
+    <string name="event_redirected">Máy chủ đã chuyển phiên đến %1$s.</string>
+    <string name="event_registration_failed">Đăng ký thất bại: %1$s</string>
+    <string name="event_connection_failed">Kết nối thất bại: %1$s</string>
+    <string name="event_connection_lost">Mất kết nối: %1$s. Đang thử lại…</string>
+    <string name="event_relay_disabled">Đã tắt yêu cầu relay cho các peer đến sau khi dịch vụ từ chối.</string>
+    <string name="event_peer_connected">%1$s: đã kết nối · %2$s</string>
+    <string name="event_peer_connected_incoming">%1$s: đã kết nối · %2$s (đến)</string>
+    <string name="event_peer_error">%1$s: %2$s</string>
 </resources>

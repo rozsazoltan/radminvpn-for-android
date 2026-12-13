@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -105,7 +106,7 @@ private fun NetworksCard(networks: List<NetworkInfo>, onLeave: (NetworkInfo) -> 
                             Text(net.name, style = MaterialTheme.typography.bodyLarge)
                             Text(
                                 stringResource(roleLabel(net.ownRole)) + " · " +
-                                    stringResource(R.string.members_count, net.memberCount),
+                                    pluralStringResource(R.plurals.members_count, net.memberCount, net.memberCount),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (net.pendingApproval) Red else Muted,
                             )

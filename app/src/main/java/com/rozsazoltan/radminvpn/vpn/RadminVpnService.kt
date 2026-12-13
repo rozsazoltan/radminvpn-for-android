@@ -1,6 +1,8 @@
 package com.rozsazoltan.radminvpn.vpn
 
 import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -13,6 +15,8 @@ import android.system.Os
 import android.system.OsConstants
 import android.system.StructPollfd
 import android.util.Log
+import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -25,6 +29,7 @@ import com.rozsazoltan.radminvpn.engine.Ip
 import com.rozsazoltan.radminvpn.engine.SocketProtector
 import com.rozsazoltan.radminvpn.engine.Tunnel
 import com.rozsazoltan.radminvpn.model.AppSettings
+import com.rozsazoltan.radminvpn.util.localizedContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -80,6 +85,13 @@ class RadminVpnService : VpnService() {
     }
     private val protectWarned = AtomicBoolean(false)
 
+    private fun strings(): Context = localizedContext(this, PreferencesStore(this).settings().language)
+
+    private fun text(@StringRes id: Int, vararg args: Any): String = strings().getString(id, *args)
+
+    private fun quantity(@PluralsRes id: Int, count: Int, vararg args: Any): String =
+        strings().resources.getQuantityString(id, count, *args)
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_DISCONNECT -> {
@@ -105,7 +117,12 @@ class RadminVpnService : VpnService() {
     }
 
     private fun connect() {
-        startForegroundCompat(buildNotification(getString(R.string.status_connecting)))
+        startForegroundCompat(buildNotification(text(R.string.status_connecting)))
+        if (prepare(this) != null) {
+            EngineHost.setInterface(false, text(R.string.interface_permission_missing))
+            stopSelfCompat()
+            return
+        }
         EngineHost.start(this, { debugEndpoint(this, engineConfig(PreferencesStore(this).settings())) }, protector)
         if (watcher?.isActive != true) {
             watcher = scope.launch {
@@ -116,7 +133,7 @@ class RadminVpnService : VpnService() {
                         when (phase) {
                             EngineState.Phase.ONLINE -> {
                                 if (vip != null && vip != synchronized(tunLock) { tunVip }) establish(vip)
-                                notify(getString(R.string.notification_online, Ip.format(vip ?: 0), connected))
+                                notify(quantity(R.plurals.notification_online, connected, Ip.format(vip ?: 0), connected))
                             }
                             EngineState.Phase.STOPPED, EngineState.Phase.ERROR -> {
                                 if (!restarting && EngineHost.engine?.isRunning != true) {
@@ -124,7 +141,7 @@ class RadminVpnService : VpnService() {
                                     stopSelfCompat()
                                 }
                             }
-                            else -> notify(getString(R.string.status_connecting))
+                            else -> notify(text(R.string.status_connecting))
                         }
                     }
             }
@@ -149,7 +166,7 @@ class RadminVpnService : VpnService() {
     private fun reconnect() {
         if (EngineHost.engine?.isRunning != true) return
         restarting = true
-        startForegroundCompat(buildNotification(getString(R.string.status_connecting)))
+        startForegroundCompat(buildNotification(text(R.string.status_connecting)))
         scope.launch {
             try {
                 lifecycle.withLock {
@@ -166,13 +183,13 @@ class RadminVpnService : VpnService() {
 
     private fun establish(vip: Int) = synchronized(tunLock) {
         if (prepare(this) != null) {
-            EngineHost.setInterface(false, getString(R.string.interface_permission_missing))
+            EngineHost.setInterface(false, text(R.string.interface_permission_missing))
             return@synchronized
         }
         closeTunLocked()
         val pfd = try {
             Builder()
-                .setSession(getString(R.string.app_name))
+                .setSession(text(R.string.app_name))
                 .addAddress(Ip.format(vip), 8)
                 .addRoute("26.0.0.0", 8)
                 .setMtu(Tunnel.MTU)
@@ -184,7 +201,7 @@ class RadminVpnService : VpnService() {
             null
         }
         if (pfd == null) {
-            EngineHost.setInterface(false, getString(R.string.interface_failed))
+            EngineHost.setInterface(false, text(R.string.interface_failed))
             return@synchronized
         }
         tun = pfd
@@ -256,7 +273,7 @@ class RadminVpnService : VpnService() {
             if (!stop.get() && readerStop === stop && tun === pfd) {
                 Log.w(TAG, "TUN reader failed; interface can be retried")
                 closeTunLocked()
-                EngineHost.setInterface(false, getString(R.string.interface_failed))
+                EngineHost.setInterface(false, text(R.string.interface_failed))
             }
         }
     }
@@ -319,17 +336,19 @@ class RadminVpnService : VpnService() {
         }
     }
 
-    private fun buildNotification(text: String): Notification {
+    private fun buildNotification(content: String): Notification {
+        ensureChannel(this)
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(
             this, 1, Intent(this, RadminVpnService::class.java).setAction(ACTION_DISCONNECT), PendingIntent.FLAG_IMMUTABLE,
         )
-        return NotificationCompat.Builder(this, getString(R.string.vpn_channel_id))
-            .setContentTitle(getString(R.string.vpn_active))
-            .setContentText(text)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+        val context = strings()
+        return NotificationCompat.Builder(this, context.getString(R.string.vpn_channel_id))
+            .setContentTitle(context.getString(R.string.vpn_active))
+            .setContentText(content)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentIntent(open)
-            .addAction(0, getString(R.string.disconnect), stop)
+            .addAction(0, context.getString(R.string.disconnect), stop)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .build()
@@ -343,6 +362,16 @@ class RadminVpnService : VpnService() {
         const val ACTION_RETRY_INTERFACE = "com.rozsazoltan.radminvpn.RETRY_INTERFACE"
         const val ACTION_UPDATE_CONFIG = "com.rozsazoltan.radminvpn.UPDATE_CONFIG"
         const val ACTION_RECONNECT = "com.rozsazoltan.radminvpn.RECONNECT"
+
+        fun ensureChannel(context: Context) {
+            val localized = localizedContext(context, PreferencesStore(context).settings().language)
+            val channel = NotificationChannel(
+                localized.getString(R.string.vpn_channel_id),
+                localized.getString(R.string.vpn_channel_name),
+                NotificationManager.IMPORTANCE_LOW,
+            )
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
 
         fun engineConfig(s: AppSettings) = EngineConfig(
             nodeName = s.nodeName,

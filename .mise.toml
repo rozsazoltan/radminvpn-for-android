@@ -1,0 +1,3 @@
+# Toolchain pinned for AGP 8.5. Gradle resolves the application dependencies.
+[tools]
+java = "temurin-17.0.21.1+2"

@@ -19,15 +19,45 @@ The app has two screens:
 It does not browse public networks, discover LAN peers, batch-join, keep
 favorites or peer lists, run RTT probes or block traffic.
 
+## Requirements
+
+- JDK 17. The repository pins `temurin-17.0.21.1+2` in `.mise.toml`.
+- Android SDK with platform 34 and build-tools 34.0.0.
+- Internet access on the first build.
+
 ## Build and test
 
-Requirements: JDK 17 and internet access on the first run.
+With mise:
 
 ```sh
-./scripts/setup-android-sdk.sh     # once; installs platform-34 and build-tools
-./gradlew :app:testDebugUnitTest   # headless unit tests
-./scripts/build.sh                 # debug APK in app/build/outputs/apk/debug/
+mise install
+mise exec -- ./gradlew :app:testDebugUnitTest
+mise exec -- ./gradlew :app:assembleDebug
+mise exec -- ./gradlew :app:lintDebug
 ```
+
+On Windows PowerShell:
+
+```powershell
+mise install
+mise exec -- .\gradlew.bat :app:testDebugUnitTest
+mise exec -- .\gradlew.bat :app:assembleDebug
+```
+
+Without mise, set `JAVA_HOME` to JDK 17 and run `./gradlew` directly.
+`./scripts/setup-android-sdk.sh` installs the SDK on Linux and macOS; on Windows
+use Android Studio or `sdkmanager` and set `ANDROID_HOME`. The debug APK is
+written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+Gradle resolves the Android and Kotlin libraries from Google and Maven Central.
+mise manages the JDK; it does not replace Gradle.
+
+## Languages
+
+The UI ships in English, Portuguese, Russian, Vietnamese and Simplified Chinese.
+The selected language applies to screens, notifications and activity messages;
+the system option follows Android. All five string files must keep identical keys
+and placeholders, enforced by `LocalizationTest`.
 
 The VPN engine is pure Kotlin in
 `app/src/main/java/com/rozsazoltan/radminvpn/engine/` and has no Android

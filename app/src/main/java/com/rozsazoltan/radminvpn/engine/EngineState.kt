@@ -123,6 +123,7 @@ class MemoryIdentityStore(private var identity: Identity? = null) : IdentityStor
 interface EngineListener {
     fun onState(state: EngineState) {}
     fun onEvent(message: String, error: Boolean) {}
+    fun onEvent(event: EngineEvent) = onEvent(event.legacy(), event.error)
     /** Validated inbound IPv4 packet for the TUN. */
     fun onPacket(packet: ByteArray) {}
 }

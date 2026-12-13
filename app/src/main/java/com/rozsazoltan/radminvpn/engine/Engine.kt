@@ -167,7 +167,7 @@ class Engine(
         val wifi = networkPolicy.isWifi()
         val changed = synchronized(lock) { (wifi != wifiApplied).also { wifiApplied = wifi } }
         if (changed && !config.forceRelay) {
-            event(if (wifi) "Wi-Fi network: direct paths enabled." else "Not on Wi-Fi: direct paths disabled, relay only.", false)
+            event(if (wifi) EngineEvent.WifiDirect else EngineEvent.WifiRelayOnly)
         }
         applyTransportPolicy()
         dirty.set(true)
@@ -272,13 +272,13 @@ class Engine(
                 if (id == null) {
                     phase = EngineState.Phase.PROVISIONING
                     publish(force = true)
-                    event("Registering this device…", false)
+                    event(EngineEvent.Registering)
                     id = provisionIdentity(config.nodeName, config.host, config.port, protector, stopping, config.modulus,
                         beforeRegister = store::markRegistrationPending)
                     issuedIdentity = id
                     store.save(id)
                     issuedIdentity = null
-                    event("Device registered.", false)
+                    event(EngineEvent.Registered)
                 }
                 if (id.nodeName != config.nodeName && config.nodeName.isNotBlank()) {
                     Protocol.validateNodeName(config.nodeName)
@@ -322,7 +322,7 @@ class Engine(
                 error = null
                 attempt = 0
                 redirected.clear()
-                event("Online as ${Ip.format(id.vip)}.", false)
+                event(EngineEvent.Online(Ip.format(id.vip)))
                 publish(force = true)
                 onlineLoop(session, active)
             } catch (redirect: Protocol.ServerRedirect) {
@@ -334,12 +334,12 @@ class Engine(
                 } else {
                     redirected.add(current)
                     host = redirect.host
-                    event("Server redirected the session to ${redirect.host}.", false)
+                    event(EngineEvent.Redirected(redirect.host))
                 }
             } catch (e: RegistrationPendingException) {
                 error = e.message
                 phase = EngineState.Phase.ERROR
-                event(e.message ?: "registration outcome unknown", true)
+                event(EngineEvent.RegistrationFailed(e.message ?: "registration outcome unknown"))
                 halt()
                 publish(force = true)
             } catch (e: InterruptedException) {
@@ -352,14 +352,14 @@ class Engine(
                 val limit = if (config.autoReconnect) config.reconnectAttempts.coerceIn(1, 10) else 1
                 if (attempt >= limit) {
                     phase = EngineState.Phase.ERROR
-                    event("Connection failed: $message", true)
+                    event(EngineEvent.ConnectionFailed(message))
                     halt()
                     // StateFlow may conflate the final equal snapshot. The
                     // service must see isRunning=false on its first ERROR.
                     publish(force = true)
                 } else {
                     phase = EngineState.Phase.RECONNECTING
-                    event("Connection lost: $message. Retrying…", true)
+                    event(EngineEvent.ConnectionLost(message))
                     publish(force = true)
                     val delay = (config.reconnectBaseDelaySeconds.coerceIn(1, 30) * 1000L shl (attempt - 1).coerceAtMost(5))
                         .coerceAtMost(60_000)
@@ -527,7 +527,7 @@ class Engine(
             throw IOException("server disconnected the attachment session")
         }
         // A refusal on the shared session stops acceptor relay requests if it answered one.
-        if (op == 44L && AcceptorRelayGuard.shared.objected(now())) event("Relay requests for incoming peers disabled after a service refusal", true)
+        if (op == 44L && AcceptorRelayGuard.shared.objected(now())) event(EngineEvent.RelayDisabled)
         synchronized(lock) {
             when (op) {
                 38L -> {
@@ -817,7 +817,7 @@ class Engine(
                 link = LinkState.CONNECTED
                 synchronized(lock) { if (rid in retries) retryPacer.recordOutcome(connectedAt, success = true) }
                 dirty.set(true)
-                event("${peer.name}: connected · ${ch.transport.label}${if (incoming != null) " (incoming)" else ""}", false)
+                event(EngineEvent.PeerConnected(peer.name, ch.transport.label, incoming != null))
                 val own = identity ?: throw IOException("identity unavailable")
                 ch.send(Tunnel.encode(Tunnel.gratuitousArp(own.vip)))
                 lastRx = now()
@@ -831,7 +831,7 @@ class Engine(
                     val message = describe(e)
                     detail = message
                     link = if (e is RefusedException) LinkState.REFUSED else LinkState.FAILED
-                    event("${peer.name}: $message", true)
+                    event(EngineEvent.PeerIssue(peer.name, message))
                 }
             } finally {
                 stop.set(true)
@@ -936,7 +936,7 @@ class Engine(
             } catch (e: Exception) {
                 if (!stop.get() && running.get()) {
                     detail = describe(e)
-                    event("${peer.name}: ${detail}", true)
+                    event(EngineEvent.PeerIssue(peer.name, detail))
                 }
                 stop.set(true)
             }
@@ -1609,9 +1609,9 @@ class Engine(
         runCatching { listener.onState(state) }
     }
 
-    private fun event(message: String, error: Boolean) {
+    private fun event(event: EngineEvent) {
         dirty.set(true)
-        runCatching { listener.onEvent(message, error) }
+        runCatching { listener.onEvent(event) }
     }
 
     private fun drainCommands(reason: String) {
