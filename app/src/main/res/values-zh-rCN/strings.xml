@@ -85,4 +85,7 @@
     <string name="vpn_channel_name">RadminVPN</string>
     <string name="vpn_active">RadminVPN 已启用</string>
     <string name="version_label">版本 %1$s</string>
+    <string name="settings_third_party_notices">第三方声明</string>
+    <string name="third_party_notices_unavailable">此版本缺少声明文件。</string>
+    <string name="close">关闭</string>
 </resources>

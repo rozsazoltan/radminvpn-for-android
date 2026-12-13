@@ -85,4 +85,7 @@
     <string name="vpn_channel_name">RadminVPN</string>
     <string name="vpn_active">RadminVPN đang hoạt động</string>
     <string name="version_label">Phiên bản %1$s</string>
+    <string name="settings_third_party_notices">Thông báo bên thứ ba</string>
+    <string name="third_party_notices_unavailable">Tệp thông báo không có trong bản dựng này.</string>
+    <string name="close">Đóng</string>
 </resources>
