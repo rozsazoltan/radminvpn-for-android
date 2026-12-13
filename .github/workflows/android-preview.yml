@@ -5,7 +5,11 @@ on:
     branches:
       - 'release/*-candidates'
     paths:
-      - 'clients/android/**'
+      - 'app/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - 'scripts/**'
       - '.github/workflows/android-preview.yml'
   workflow_dispatch:
 
@@ -23,23 +27,20 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Install Android SDK
-        working-directory: clients/android
         run: ./scripts/setup-android-sdk.sh
       - name: Build Android debug preview
-        working-directory: clients/android
         run: ./scripts/build.sh
       - name: Test Android app
-        working-directory: clients/android
         run: ./gradlew :app:testDebugUnitTest
       - name: Stage clearly labeled debug preview
         shell: bash
         run: |
-          version="$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' clients/android/app/build.gradle.kts)"
+          version="$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)"
           test -n "$version"
           mkdir -p dist/android-preview
-          cp clients/android/app/build/outputs/apk/debug/app-debug.apk "dist/android-preview/openrad-$version-android-DEBUG-preview.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/android-preview/openrad-$version-android-DEBUG-preview.apk"
           (cd dist/android-preview && sha256sum "openrad-$version-android-DEBUG-preview.apk" > SHA256SUMS)
-          printf '%s\n' 'TEST VERSION ONLY — NOT A PRODUCTION UPDATE' 'Android applicationId: com.openrad.mobile.debug' "Version: $version" 'This debug build installs separately from the original com.openrad.mobile.' 'Do not publish this as the production Android APK.' > dist/android-preview/README-FIRST.txt
+          printf '%s\n' 'TEST VERSION ONLY - NOT A PRODUCTION UPDATE' 'Android applicationId: com.openrad.mobile.debug' "Version: $version" 'This debug build installs separately from the original com.openrad.mobile.' 'Do not publish this as the production Android APK.' > dist/android-preview/README-FIRST.txt
           printf 'Source commit: %s\n' "$GITHUB_SHA" >> dist/android-preview/README-FIRST.txt
       - uses: actions/upload-artifact@v4
         with:

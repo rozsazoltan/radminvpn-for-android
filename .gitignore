@@ -1,82 +1,41 @@
-# Build products and distributable archives
-/target/
-/dist/
-/scripts/__pycache__/
-*.exe
-*.dll
-*.so
-*.dylib
-*.a
-*.o
-*.zip
-*.tar.gz
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+*/build/
+local.properties
 
-# Local runtime profiles, reports, credentials, and traffic recordings
-/runs/
-/reports/
-/reports/reorc/
-/profiles/
-/captures/
-/data/
-/evidence/
-identity*.json
-*identity*.secret
-credentials*
-settings.json
-settings-*.tmp
-network-preferences.json
-network-preferences-*.tmp
-service.json
-service.*.tmp
-identity.lock
-startup.lock
-desktop.lock
-membership*.json
-result.json
-peer.json
-transport.json
-incoming.json
-*.jsonl
-*.log
-*.pcap
-*.pcapng
-*.bin
-*.pem
-*.key
-*.p12
-*.pfx
-.env
-.env.*
-!.env.example
+# Artefatos e assinatura (nunca commitar chaves)
+*.apk
+*.aab
+*.ap_
+*.jks
+*.keystore
+keystore.properties
 
-# Local tool and editor configuration
-/.cargo/config
-/.cargo/config.toml
-/.cargo/credentials
-/.cargo/credentials.toml
-/.idea/
-/.vscode/
+# IDE / SO
+.idea/
+*.iml
+.vscode/
 .DS_Store
 Thumbs.db
-*~
-*.swp
-*.swo
 
-# Android client (clients/android/)
-clients/android/build/
-clients/android/.gradle/
-clients/android/app/build/
-clients/android/local.properties
-*.apk
-*.jks
+# SDK/emulador locais
+sdk/
+*.avd/
 
-# Python client (clients/python/)
-clients/python/__pycache__/
-clients/python/.venv/
-*.pyc
+# Dados locais: identidades, capturas, relatórios (ver AGENTS.md › Segurança)
+profiles/
+captures/
+reports/
+*.log
+debug-endpoint.json
+emulator-endpoint.json
 
-# Coordination server (server/): local builds and databases (they hold the RSA private key)
-/server/openrad-server
-/server/*.db
-/server/*.db-shm
-/server/*.db-wal
+# Local tool and agent state
+.codegraph/
+.planning/
+
+# Release artifacts
+dist/
+

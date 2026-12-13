@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "io.github.gringoestrangeiro.openradclient.fabric.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["${connectionMixin}", "LegacyStatusPingerMixin", "ServerNameResolverMixin", "MultiplayerScreenMixin", "ScreenWidgetInvoker"],
-  "injectors": { "defaultRequire": 1 }
-}
