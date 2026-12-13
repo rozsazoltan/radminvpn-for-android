@@ -1,15 +1,6 @@
 name: android
 
 on:
-  push:
-    paths:
-      - 'app/**'
-      - 'gradle/**'
-      - '*.gradle.kts'
-      - 'gradle.properties'
-      - 'gradlew'
-      - 'scripts/**'
-      - '.github/workflows/android.yml'
   pull_request:
     paths:
       - 'app/**'
@@ -32,3 +23,5 @@ jobs:
       - run: ./scripts/setup-android-sdk.sh
       - run: ./scripts/build.sh
       - run: ./gradlew :app:testDebugUnitTest
+      - run: ./gradlew :app:lintDebug
+      - run: ./gradlew :app:compileDebugAndroidTestKotlin
