@@ -107,6 +107,14 @@
     <string name="event_peer_connected_incoming">%1$s: đã kết nối · %2$s (đến)</string>
     <string name="event_peer_error">%1$s: %2$s</string>
     <string name="add_network">Thêm mạng</string>
+    <string name="settings_about">Giới thiệu</string>
+    <string name="about_description">Ứng dụng Android không chính thức kết nối điện thoại này vào mạng Radmin VPN và cấp địa chỉ VPN.</string>
+    <string name="about_license">Giấy phép</string>
+    <string name="about_source">Mã nguồn</string>
+    <string name="about_issues">Trình theo dõi vấn đề</string>
+    <string name="about_legal_unavailable">Thông báo pháp lý không có trong bản dựng này.</string>
+    <string name="about_license_unavailable">Tệp giấy phép không có trong bản dựng này.</string>
+    <string name="about_version_code">Mã phiên bản %1$s</string>
     <string name="reconnect">Kết nối lại</string>
     <string name="notification_connection_lost">Mất kết nối. Kết nối lại để khôi phục VPN.</string>
     <string name="notification_permission_needed">Cần quyền VPN. Nhấn Kết nối lại để cấp quyền.</string>
