@@ -40,6 +40,7 @@ object Codecs {
         .put("reconnect_base_delay_seconds", s.reconnectBaseDelaySeconds)
         .put("node_name", s.nodeName)
         .put("force_relay", s.forceRelay)
+        .put("start_on_boot", s.startOnBoot)
         .toString()
 
     fun decodeSettings(text: String): AppSettings {
@@ -53,6 +54,7 @@ object Codecs {
             reconnectBaseDelaySeconds = o.optInt("reconnect_base_delay_seconds", d.reconnectBaseDelaySeconds),
             nodeName = o.optString("node_name", d.nodeName),
             forceRelay = o.optBoolean("force_relay", d.forceRelay),
+            startOnBoot = o.optBoolean("start_on_boot", d.startOnBoot),
         ).normalized()
     }
 }

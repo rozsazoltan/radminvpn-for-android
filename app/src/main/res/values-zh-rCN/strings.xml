@@ -106,4 +106,21 @@
     <string name="event_peer_connected">%1$s：已连接 · %2$s</string>
     <string name="event_peer_connected_incoming">%1$s：已连接 · %2$s（传入）</string>
     <string name="event_peer_error">%1$s：%2$s</string>
+    <string name="add_network">添加网络</string>
+    <string name="settings_about">关于</string>
+    <string name="about_description">非官方 Android 客户端，将此手机加入 Radmin VPN 网络并分配 VPN 地址。</string>
+    <string name="about_license">许可证</string>
+    <string name="about_source">源代码</string>
+    <string name="about_issues">问题跟踪</string>
+    <string name="about_legal_unavailable">此版本缺少法律声明。</string>
+    <string name="about_license_unavailable">此版本缺少许可证文件。</string>
+    <string name="about_version_code">版本代码 %1$s</string>
+    <string name="reconnect">重新连接</string>
+    <string name="notification_connection_lost">连接已断开。请重新连接以恢复 VPN。</string>
+    <string name="notification_permission_needed">需要 VPN 权限。点击“重新连接”以授予权限。</string>
+    <string name="settings_start_on_boot">手机重启后启动 VPN</string>
+    <string name="notification_boot_permission_needed">已开启开机启动，但缺少 VPN 权限。请打开应用进行连接。</string>
+    <string name="no_members_visible">暂未看到其他成员。</string>
+    <string name="member_online">在线</string>
+    <string name="member_offline">离线</string>
 </resources>

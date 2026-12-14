@@ -1576,6 +1576,7 @@ class Engine(
                 detail = if (link == LinkState.FAILED || link == LinkState.REFUSED) w?.detail.orEmpty() else if (fails > 0 && link == LinkState.CONNECTING) "retry $fails" else "",
                 transport = if (link == LinkState.CONNECTED) w?.transport else null,
                 endpoint = if (link == LinkState.CONNECTED) w?.endpoint else null,
+                roles = p.networkIds.associateWith { m.role(it, p.rid) },
             )
         }.sortedBy { it.rid }
         val networks = m.networks.values.map { n ->

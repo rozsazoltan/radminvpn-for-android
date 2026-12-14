@@ -38,6 +38,7 @@ data class PeerView(
     val detail: String = "",
     val transport: TransportPath? = null,
     val endpoint: String? = null,
+    val roles: Map<String, Long?> = emptyMap(),
 )
 
 data class TrafficView(

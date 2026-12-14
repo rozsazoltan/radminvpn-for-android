@@ -6,10 +6,12 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val thirdPartyNoticesDir = layout.buildDirectory.dir("generated/thirdPartyNotices")
-val copyThirdPartyNotices = tasks.register<Copy>("copyThirdPartyNotices") {
+val legalDocsDir = layout.buildDirectory.dir("generated/legalDocs")
+val copyLegalDocs = tasks.register<Copy>("copyLegalDocs") {
+    from(rootProject.file("LICENSE"))
+    from(rootProject.file("LEGAL.md"))
     from(rootProject.file("THIRD_PARTY_NOTICES.md"))
-    into(thirdPartyNoticesDir)
+    into(legalDocsDir)
 }
 
 android {
@@ -72,7 +74,7 @@ android {
     buildFeatures {
         compose = true
     }
-    sourceSets["main"].assets.srcDir(thirdPartyNoticesDir)
+    sourceSets["main"].assets.srcDir(legalDocsDir)
     bundle {
         // The app switches language at runtime; language splits would remove resources.
         language {
@@ -86,7 +88,7 @@ android {
     }
 }
 
-tasks.named("preBuild") { dependsOn(copyThirdPartyNotices) }
+tasks.named("preBuild") { dependsOn(copyLegalDocs) }
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.09.00")

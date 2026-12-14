@@ -108,4 +108,21 @@
     <string name="event_peer_connected">%1$s: connected · %2$s</string>
     <string name="event_peer_connected_incoming">%1$s: connected · %2$s (incoming)</string>
     <string name="event_peer_error">%1$s: %2$s</string>
+    <string name="add_network">Add network</string>
+    <string name="settings_about">About</string>
+    <string name="about_description">Unofficial Android client that joins this phone to a Radmin VPN network and gives it a VPN address.</string>
+    <string name="about_license">Licence</string>
+    <string name="about_source">Source code</string>
+    <string name="about_issues">Issue tracker</string>
+    <string name="about_legal_unavailable">The legal notice is missing from this build.</string>
+    <string name="about_license_unavailable">The licence file is missing from this build.</string>
+    <string name="about_version_code">Version code %1$s</string>
+    <string name="reconnect">Reconnect</string>
+    <string name="notification_connection_lost">Connection lost. Reconnect to restore the VPN.</string>
+    <string name="notification_permission_needed">VPN permission is needed. Tap Reconnect to grant it.</string>
+    <string name="settings_start_on_boot">Start the VPN after the phone restarts</string>
+    <string name="notification_boot_permission_needed">Start at boot is on, but VPN permission is missing. Open the app to connect.</string>
+    <string name="no_members_visible">No other members visible yet.</string>
+    <string name="member_online">Online</string>
+    <string name="member_offline">Offline</string>
 </resources>
