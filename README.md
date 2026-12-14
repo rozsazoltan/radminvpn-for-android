@@ -4,23 +4,56 @@
   <img src="docs/radmin-vpn-logo.png" alt="Radmin VPN logo" width="128">
 </p>
 
+<p align="center">
+  <a href="https://github.com/rozsazoltan/radminvpn-for-android/releases/latest"><img src="https://img.shields.io/github/v/release/rozsazoltan/radminvpn-for-android?style=flat&label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat&logo=android&logoColor=white" alt="Android 8.0 or later">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue?style=flat" alt="AGPL-3.0-or-later"></a>
+</p>
+
 An unofficial Android client for Radmin VPN. It joins the phone to a Radmin VPN
 network, assigns it a VPN address and lets it reach other devices on that
 network, such as a web server running at home.
 
 The app has two screens:
 
-- **Connect**: connection status, the assigned VPN address, joined networks and
-  a form to join a network by name and optional password.
+- **Connect**: connection status, the assigned VPN address, joined networks with
+  their members and VPN addresses, and a form to join a network by name and
+  optional password.
 - **Settings**: device name (defaults to the phone name and stays editable),
-  language, auto-connect, reconnect behaviour, relay-only mode and the device
-  identity.
+  language, auto-connect, reconnect behaviour, relay-only mode, start after
+  restart, the device identity and an About section.
 
 It does not browse public networks, discover LAN peers, batch-join, keep
-favorites or peer lists, run RTT probes or block traffic.
+favorites or run RTT probes.
+
+## Download
+
+- **Obtainium**: add `https://github.com/rozsazoltan/radminvpn-for-android` as
+  a source. Obtainium follows GitHub releases and offers each new version.
+- **GitHub**: download the APK and `SHA256SUMS` from the
+  [latest release](https://github.com/rozsazoltan/radminvpn-for-android/releases/latest).
+  Run `sha256sum -c SHA256SUMS` in the download folder to verify the APK.
+- **F-Droid**: not listed yet.
+
+<p>
+  <a href="https://github.com/rozsazoltan/radminvpn-for-android"><img src="docs/badges/obtainium.svg" alt="Get it on Obtainium" width="196" height="56"></a>
+  <a href="https://github.com/rozsazoltan/radminvpn-for-android/releases/latest"><img src="docs/badges/github.svg" alt="Direct APK on GitHub" width="196" height="56"></a>
+</p>
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/connect.png" alt="Connect screen" width="240">
+  <img src="docs/screenshots/settings.png" alt="Settings screen" width="240">
+  <img src="docs/screenshots/connected.png" alt="Connected network with members" width="240">
+</p>
+
+Connect, Settings and a connected network. The connected screenshot uses sample
+network data.
 
 ## Requirements
 
+- Android 8.0 (API 26) or later on the phone.
 - JDK 17. The repository pins `temurin-17.0.21.1+2` in `.mise.toml`.
 - Android SDK with platform 34 and build-tools 34.0.0.
 - Internet access on the first build.
