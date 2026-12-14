@@ -153,4 +153,10 @@
     <string name="update_pr_not_found">Сборка для PR #%1$d не найдена.</string>
     <string name="update_pr_available">Pull request #%1$d: сборка доступна.</string>
     <string name="update_pr_note">Сборки PR используют версию 0.0.0 и остаются доступны как предварительные релизы GitHub с тегом pr-&lt;number&gt;. Откройте страницу релиза, чтобы скачать APK.</string>
+    <string name="copy_ip">Копировать IP-адрес</string>
+    <string name="member_ping">Пинг</string>
+    <string name="ping_result">%1$.1f мс</string>
+    <string name="ping_failed">Не удалось выполнить пинг.</string>
+    <string name="shared_folders">Общие папки</string>
+    <string name="smb_unavailable">Нет доступного приложения для открытия ссылок SMB.</string>
 </resources>

@@ -148,6 +148,9 @@ class EngineRepository(
         }
     }
 
+    override suspend fun ping(rid: Long): Double? =
+        (await { engine, done -> engine.ping(rid, done) } as? CommandResult.Rtt)?.millis
+
     override suspend fun leaveNetwork(networkId: String) {
         val name = EngineHost.state.value.networks.firstOrNull { it.networkId == networkId }?.name ?: networkId
         when (val r = await { e, done -> e.leave(networkId, done) }) {
