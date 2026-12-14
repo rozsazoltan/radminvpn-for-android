@@ -106,6 +106,7 @@
     <string name="event_peer_connected">%1$s：已连接 · %2$s</string>
     <string name="event_peer_connected_incoming">%1$s：已连接 · %2$s（传入）</string>
     <string name="event_peer_error">%1$s：%2$s</string>
+    <string name="add_network">添加网络</string>
     <string name="reconnect">重新连接</string>
     <string name="notification_connection_lost">连接已断开。请重新连接以恢复 VPN。</string>
     <string name="notification_permission_needed">需要 VPN 权限。点击“重新连接”以授予权限。</string>
