@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.net.VpnService
@@ -23,7 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +49,7 @@ import com.rozsazoltan.radminvpn.util.localizedContext
 
 class MainActivity : ComponentActivity() {
     private lateinit var vm: AppViewModel
+    private var pendingConnect by mutableStateOf(false)
 
     private val vpnConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         // A cancelled consent dialog leaves the app idle; the next Connect asks again.
@@ -66,14 +70,24 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingConnect = intent?.getBooleanExtra(EXTRA_CONNECT, false) == true
+        intent?.removeExtra(EXTRA_CONNECT)
         setContent {
             vm = viewModel(factory = AppViewModel.factory(application))
             val settings by vm.settings.collectAsStateWithLifecycle()
             val status by vm.status.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) {
                 // Auto-connect only when the VPN consent already exists; never prompt unexpectedly.
-                if (settings.autoConnect && status.phase == ConnectionPhase.IDLE && VpnService.prepare(this@MainActivity) == null) {
+                if (!pendingConnect && settings.autoConnect && status.phase == ConnectionPhase.IDLE &&
+                    VpnService.prepare(this@MainActivity) == null
+                ) {
                     vm.connect()
+                }
+            }
+            LaunchedEffect(pendingConnect) {
+                if (pendingConnect) {
+                    pendingConnect = false
+                    requestConnect()
                 }
             }
             Localized(settings.language) {
@@ -103,6 +117,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_CONNECT, false)) {
+            intent.removeExtra(EXTRA_CONNECT)
+            pendingConnect = true
+        }
+    }
+
     private fun navigate(nav: NavController, dest: Destination) {
         nav.navigate(dest.route) {
             popUpTo(nav.graph.startDestinationId) { saveState = true }
@@ -119,6 +142,10 @@ class MainActivity : ComponentActivity() {
             icon = { Icon(dest.icon, contentDescription = null) },
             label = { Text(stringResource(labelRes)) },
         )
+    }
+
+    companion object {
+        const val EXTRA_CONNECT = "com.rozsazoltan.radminvpn.EXTRA_CONNECT"
     }
 }
 

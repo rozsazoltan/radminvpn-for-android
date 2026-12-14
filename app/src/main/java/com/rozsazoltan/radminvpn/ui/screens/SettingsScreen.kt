@@ -105,6 +105,9 @@ fun SettingsScreen(vm: AppViewModel) {
                     Toggle(stringResource(R.string.settings_force_relay), current.forceRelay) {
                         vm.saveSettings(current.copy(forceRelay = it))
                     }
+                    Toggle(stringResource(R.string.settings_start_on_boot), current.startOnBoot) {
+                        vm.saveSettings(current.copy(startOnBoot = it))
+                    }
                     RangeRow(
                         label = stringResource(R.string.settings_max_attempts),
                         value = current.reconnectAttempts,

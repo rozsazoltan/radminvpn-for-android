@@ -74,6 +74,7 @@ class RadminVpnService : VpnService() {
     // progress the watcher must not treat its intermediate STOPPED as the end.
     private val lifecycle = Mutex()
     @Volatile private var restarting = false
+    private val reconnectInFlight = AtomicBoolean(false)
     private val protector = object : SocketProtector {
         override fun protect(socket: Socket): Boolean = this@RadminVpnService.protect(socket)
         override fun protect(socket: DatagramSocket): Boolean = this@RadminVpnService.protect(socket)
@@ -120,7 +121,7 @@ class RadminVpnService : VpnService() {
         startForegroundCompat(buildNotification(text(R.string.status_connecting)))
         if (prepare(this) != null) {
             EngineHost.setInterface(false, text(R.string.interface_permission_missing))
-            stopSelfCompat()
+            notify(text(R.string.notification_permission_needed), reconnect = true)
             return
         }
         EngineHost.start(this, { debugEndpoint(this, engineConfig(PreferencesStore(this).settings())) }, protector)
@@ -133,12 +134,26 @@ class RadminVpnService : VpnService() {
                         when (phase) {
                             EngineState.Phase.ONLINE -> {
                                 if (vip != null && vip != synchronized(tunLock) { tunVip }) establish(vip)
-                                notify(quantity(R.plurals.notification_online, connected, Ip.format(vip ?: 0), connected))
+                                if (prepare(this@RadminVpnService) != null) {
+                                    notify(text(R.string.notification_permission_needed), reconnect = true)
+                                } else {
+                                    notify(quantity(R.plurals.notification_online, connected, Ip.format(vip ?: 0), connected))
+                                }
                             }
-                            EngineState.Phase.STOPPED, EngineState.Phase.ERROR -> {
+                            EngineState.Phase.ERROR -> {
+                                if (!restarting) {
+                                    closeTun()
+                                    notify(text(R.string.notification_connection_lost), reconnect = true)
+                                } else {
+                                    notify(text(R.string.status_connecting))
+                                }
+                            }
+                            EngineState.Phase.STOPPED -> {
                                 if (!restarting && EngineHost.engine?.isRunning != true) {
                                     closeTun()
                                     stopSelfCompat()
+                                } else {
+                                    notify(text(R.string.status_connecting))
                                 }
                             }
                             else -> notify(text(R.string.status_connecting))
@@ -164,19 +179,28 @@ class RadminVpnService : VpnService() {
      * STOPPED and the new engine's start.
      */
     private fun reconnect() {
-        if (EngineHost.engine?.isRunning != true) return
+        val state = EngineHost.state.value
+        val running = EngineHost.engine?.isRunning == true && state.phase != EngineState.Phase.ERROR
+        if (running && state.phase in setOf(
+                EngineState.Phase.PROVISIONING,
+                EngineState.Phase.CONNECTING,
+                EngineState.Phase.RECONNECTING,
+            )
+        ) return
+        if (!reconnectInFlight.compareAndSet(false, true)) return
         restarting = true
         startForegroundCompat(buildNotification(text(R.string.status_connecting)))
         scope.launch {
             try {
                 lifecycle.withLock {
-                    EngineHost.stop()
+                    if (EngineHost.engine?.isRunning == true) EngineHost.stop()
                     // The new engine starts detached; ONLINE re-establishes the TUN for it.
                     closeTun()
                     connect()
                 }
             } finally {
                 restarting = false
+                reconnectInFlight.set(false)
             }
         }
     }
@@ -330,24 +354,39 @@ class RadminVpnService : VpnService() {
         ServiceCompat.startForeground(this, NOTIF_ID, notification, type)
     }
 
-    private fun notify(text: String) {
+    private fun notify(text: String, reconnect: Boolean = false) {
         runCatching {
-            getSystemService(android.app.NotificationManager::class.java).notify(NOTIF_ID, buildNotification(text))
+            getSystemService(NotificationManager::class.java).notify(NOTIF_ID, buildNotification(text, reconnect))
         }
     }
 
-    private fun buildNotification(content: String): Notification {
+    private fun reconnectPendingIntent(): PendingIntent {
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        return if (prepare(this) != null) {
+            val intent = Intent(this, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_CONNECT, true)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            PendingIntent.getActivity(this, 2, intent, flags)
+        } else {
+            val intent = Intent(this, RadminVpnService::class.java).setAction(ACTION_RECONNECT)
+            PendingIntent.getService(this, 2, intent, flags)
+        }
+    }
+
+    private fun buildNotification(content: String, showReconnect: Boolean = false): Notification {
         ensureChannel(this)
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(
             this, 1, Intent(this, RadminVpnService::class.java).setAction(ACTION_DISCONNECT), PendingIntent.FLAG_IMMUTABLE,
         )
         val context = strings()
-        return NotificationCompat.Builder(this, context.getString(R.string.vpn_channel_id))
+        val builder = NotificationCompat.Builder(this, context.getString(R.string.vpn_channel_id))
             .setContentTitle(context.getString(R.string.vpn_active))
             .setContentText(content)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentIntent(open)
+        if (showReconnect) builder.addAction(0, context.getString(R.string.reconnect), reconnectPendingIntent())
+        return builder
             .addAction(0, context.getString(R.string.disconnect), stop)
             .setOnlyAlertOnce(true)
             .setOngoing(true)

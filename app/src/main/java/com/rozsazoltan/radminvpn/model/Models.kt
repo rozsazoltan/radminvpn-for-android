@@ -7,6 +7,15 @@ data class NetworkInfo(
     val memberCount: Int = 0,
     val ownRole: MemberRole = MemberRole.MEMBER,
     val pendingApproval: Boolean = false,
+    val members: List<NetworkMember> = emptyList(),
+)
+
+data class NetworkMember(
+    val rid: Long,
+    val name: String,
+    val vip: String,
+    val online: Boolean,
+    val role: MemberRole = MemberRole.UNKNOWN,
 )
 
 enum class MemberRole {
@@ -59,6 +68,7 @@ data class AppSettings(
     /** Blank follows the phone's own name; see `PreferencesStore.settings()`. */
     val nodeName: String = "",
     val forceRelay: Boolean = false,
+    val startOnBoot: Boolean = false,
 ) {
     /** Ranges preserved from `storage.rs::Settings`. */
     fun normalized(): AppSettings = copy(
