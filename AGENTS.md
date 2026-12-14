@@ -20,10 +20,13 @@ Kotlin in `engine/` with no JNI and no Android imports.
   `PreferenceTransactions`. The repository localizes `EngineEvent` messages for
   the activity list. The UI talks only to the interface.
 - `update/`: `Updates.kt` (pure release parsing, CalVer comparison and checksum
-  parsing) and `UpdateManager.kt` (GitHub API, APK download, SHA-256 check and
-  system installer). The update channel is stored in `AppSettings.updateChannel`;
-  stable is the default, enabling prerelease requires the warning dialog, and
-  the PR test field is shown only on the prerelease channel.
+  parsing) and `UpdateManager.kt` (GitHub API release checks only; it opens the
+  release page in the browser and never downloads or installs APKs). Do not add
+  `REQUEST_INSTALL_PACKAGES` or in-app package installation: Google Play Protect
+  flags sideloaded apps that act as APK installers. The update channel is stored
+  in `AppSettings.updateChannel`; stable is the default, enabling prerelease
+  requires the warning dialog, and the PR test field is shown only on the
+  prerelease channel.
 - `util/`: validation in `Format.kt`; `Localization.kt` builds a context for the
   selected in-app language (including notifications and activity messages).
 - `ui/screens/`: exactly two destinations, `Connect` and `Settings`. Reusable

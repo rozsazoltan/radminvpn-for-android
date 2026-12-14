@@ -137,20 +137,14 @@
     <string name="update_up_to_date">Bạn đang dùng phiên bản mới nhất.</string>
     <string name="update_available">Phiên bản %1$s đã có sẵn.</string>
     <string name="update_installed_newer">Phiên bản đã cài mới hơn %1$s.</string>
-    <string name="update_install">Tải xuống và cài đặt</string>
-    <string name="update_downloading">Đang tải xuống %1$s…</string>
-    <string name="update_verifying">Đang xác minh tải xuống…</string>
-    <string name="update_permission_required">Cho phép cài đặt ứng dụng cho ứng dụng này, sau đó nhấn Tải xuống và cài đặt lần nữa.</string>
-    <string name="update_ready">Đã mở trình cài đặt. Xác nhận cập nhật tại đó.</string>
+    <string name="update_open_release">Mở trang phát hành</string>
     <string name="update_error_network">Không thể kết nối GitHub. Kiểm tra kết nối của bạn.</string>
-    <string name="update_error_not_found">Không tìm thấy bản phát hành có thể cài đặt cho kênh này.</string>
+    <string name="update_error_not_found">Không tìm thấy bản phát hành cho kênh này.</string>
     <string name="update_error_no_apk">Bản phát hành không có tệp APK.</string>
-    <string name="update_error_checksum">Không thể xác minh tải xuống.</string>
-    <string name="update_error_download">Tải xuống APK thất bại.</string>
-    <string name="update_error_install">Không thể mở APK để cài đặt.</string>
     <string name="update_pr_title">Thử bản dựng pull request</string>
     <string name="update_pr_hint">Số pull request</string>
-    <string name="update_pr_button">Cài đặt bản dựng PR</string>
+    <string name="update_pr_button">Tìm bản dựng PR</string>
     <string name="update_pr_not_found">Không tìm thấy bản dựng cho PR #%1$d.</string>
-    <string name="update_pr_note">Bản dựng PR dùng phiên bản 0.0.0 và được giữ dưới dạng bản phát hành trước GitHub với thẻ pr-&lt;number&gt;.</string>
+    <string name="update_pr_available">Pull request #%1$d: bản dựng đã có sẵn.</string>
+    <string name="update_pr_note">Bản dựng PR dùng phiên bản 0.0.0 và được giữ dưới dạng bản phát hành trước GitHub với thẻ pr-&lt;number&gt;. Mở trang phát hành để tải APK.</string>
 </resources>

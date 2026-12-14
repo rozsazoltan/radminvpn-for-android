@@ -141,20 +141,14 @@
     <string name="update_up_to_date">Você está usando a versão mais recente.</string>
     <string name="update_available">A versão %1$s está disponível.</string>
     <string name="update_installed_newer">A versão instalada é mais recente que %1$s.</string>
-    <string name="update_install">Baixar e instalar</string>
-    <string name="update_downloading">Baixando %1$s…</string>
-    <string name="update_verifying">Verificando o download…</string>
-    <string name="update_permission_required">Permita instalações de aplicativos para este app e depois toque em Baixar e instalar novamente.</string>
-    <string name="update_ready">Instalador aberto. Confirme a atualização lá.</string>
+    <string name="update_open_release">Abrir página da versão</string>
     <string name="update_error_network">Não foi possível acessar o GitHub. Verifique sua conexão.</string>
-    <string name="update_error_not_found">Nenhum lançamento instalável foi encontrado para este canal.</string>
+    <string name="update_error_not_found">Nenhuma versão encontrada para este canal.</string>
     <string name="update_error_no_apk">O lançamento não tem arquivo APK.</string>
-    <string name="update_error_checksum">Não foi possível verificar o download.</string>
-    <string name="update_error_download">Falha no download do APK.</string>
-    <string name="update_error_install">Não foi possível abrir o APK para instalação.</string>
     <string name="update_pr_title">Testar build de pull request</string>
     <string name="update_pr_hint">Número do pull request</string>
-    <string name="update_pr_button">Instalar build do PR</string>
+    <string name="update_pr_button">Buscar build do PR</string>
     <string name="update_pr_not_found">Nenhum build encontrado para o PR #%1$d.</string>
-    <string name="update_pr_note">Builds de PR usam a versão 0.0.0 e ficam disponíveis como pré-lançamentos do GitHub com a tag pr-&lt;number&gt;.</string>
+    <string name="update_pr_available">Pull request #%1$d: build disponível.</string>
+    <string name="update_pr_note">Builds de PR usam a versão 0.0.0 e ficam disponíveis como pré-lançamentos do GitHub com a tag pr-&lt;number&gt;. Abra a página da versão para baixar o APK.</string>
 </resources>

@@ -137,20 +137,14 @@
     <string name="update_up_to_date">您正在使用最新版本。</string>
     <string name="update_available">版本 %1$s 可用。</string>
     <string name="update_installed_newer">已安装版本比 %1$s 更新。</string>
-    <string name="update_install">下载并安装</string>
-    <string name="update_downloading">正在下载 %1$s…</string>
-    <string name="update_verifying">正在校验下载…</string>
-    <string name="update_permission_required">请允许此应用安装应用，然后再次点击“下载并安装”。</string>
-    <string name="update_ready">已打开安装程序。请在那里确认更新。</string>
+    <string name="update_open_release">打开发布页面</string>
     <string name="update_error_network">无法连接 GitHub。请检查网络连接。</string>
-    <string name="update_error_not_found">此通道没有可安装的发布版本。</string>
+    <string name="update_error_not_found">此通道未找到发布版本。</string>
     <string name="update_error_no_apk">该发布版本没有 APK 文件。</string>
-    <string name="update_error_checksum">无法校验下载内容。</string>
-    <string name="update_error_download">APK 下载失败。</string>
-    <string name="update_error_install">无法打开 APK 进行安装。</string>
     <string name="update_pr_title">测试拉取请求构建</string>
     <string name="update_pr_hint">拉取请求编号</string>
-    <string name="update_pr_button">安装 PR 构建</string>
+    <string name="update_pr_button">查找 PR 构建</string>
     <string name="update_pr_not_found">未找到 PR #%1$d 的构建。</string>
-    <string name="update_pr_note">PR 构建使用版本 0.0.0，并以标签 pr-&lt;number&gt; 作为 GitHub 预发布版本保留。</string>
+    <string name="update_pr_available">拉取请求 #%1$d：构建可用。</string>
+    <string name="update_pr_note">PR 构建使用版本 0.0.0，并以标签 pr-&lt;number&gt; 作为 GitHub 预发布版本保留。打开发布页面以下载 APK。</string>
 </resources>
