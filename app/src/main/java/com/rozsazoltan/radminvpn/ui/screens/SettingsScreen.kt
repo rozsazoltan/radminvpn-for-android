@@ -64,7 +64,8 @@ fun SettingsScreen(vm: AppViewModel) {
     val update by vm.updateState.collectAsStateWithLifecycle()
     var confirmPreview by remember { mutableStateOf(false) }
     var prInput by remember { mutableStateOf("") }
-    val busy = update is UpdateState.Checking || update is UpdateState.Downloading || update is UpdateState.Verifying
+    val busy = update is UpdateState.Checking
+    val uriHandler = LocalUriHandler.current
     val nameValid = runCatching { Protocol.validateNodeName(name.trim()) }.isSuccess
 
     LazyColumn(
@@ -192,7 +193,7 @@ fun SettingsScreen(vm: AppViewModel) {
                     ) {
                         Text(stringResource(if (update is UpdateState.Checking) R.string.update_checking else R.string.update_check))
                     }
-                    UpdateStatus(update, onInstall = { release, pr -> vm.installUpdate(release, pr) })
+                    UpdateStatus(update, onOpen = { release -> runCatching { uriHandler.openUri(release.htmlUrl) } })
                     if (channel == UpdateChannel.PRERELEASE) {
                         Text(stringResource(R.string.update_pr_title), style = MaterialTheme.typography.titleSmall)
                         OutlinedTextField(
@@ -208,7 +209,7 @@ fun SettingsScreen(vm: AppViewModel) {
                         )
                         OutlinedButton(
                             enabled = !busy && (prInput.toIntOrNull() ?: 0) > 0,
-                            onClick = { prInput.toIntOrNull()?.takeIf { it > 0 }?.let(vm::installPr) },
+                            onClick = { prInput.toIntOrNull()?.takeIf { it > 0 }?.let(vm::checkPr) },
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(stringResource(R.string.update_pr_button)) }
                         Text(
@@ -224,7 +225,6 @@ fun SettingsScreen(vm: AppViewModel) {
         item { SectionTitle(stringResource(R.string.settings_about)) }
         item {
             val context = LocalContext.current
-            val uriHandler = LocalUriHandler.current
             val legal = remember { plainNotice(readAsset(context, "LEGAL.md")) }
             val packageInfo = remember {
                 runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
@@ -398,7 +398,7 @@ private fun langLabel(code: String): String = when (code) {
 }
 
 @Composable
-private fun UpdateStatus(state: UpdateState, onInstall: (ReleaseInfo, Int?) -> Unit) {
+private fun UpdateStatus(state: UpdateState, onOpen: (ReleaseInfo) -> Unit) {
     when (state) {
         UpdateState.Idle, UpdateState.Checking -> Unit
         is UpdateState.Checked -> when (state.decision) {
@@ -414,32 +414,17 @@ private fun UpdateStatus(state: UpdateState, onInstall: (ReleaseInfo, Int?) -> U
             )
             UpdateDecision.AVAILABLE -> {
                 Text(stringResource(R.string.update_available, state.release.versionName), style = MaterialTheme.typography.bodyMedium)
-                Button(onClick = { onInstall(state.release, null) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.update_install))
+                Button(onClick = { onOpen(state.release) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.update_open_release))
                 }
             }
         }
-        is UpdateState.Downloading -> Text(
-            stringResource(R.string.update_downloading, state.label),
-            style = MaterialTheme.typography.bodySmall,
-            color = Muted,
-        )
-        is UpdateState.Verifying -> Text(
-            stringResource(R.string.update_verifying),
-            style = MaterialTheme.typography.bodySmall,
-            color = Muted,
-        )
-        is UpdateState.PermissionRequired -> {
-            Text(stringResource(R.string.update_permission_required), style = MaterialTheme.typography.bodySmall, color = Muted)
-            Button(onClick = { onInstall(state.release, state.prNumber) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.update_install))
+        is UpdateState.PrReady -> {
+            Text(stringResource(R.string.update_pr_available, state.prNumber), style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = { onOpen(state.release) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.update_open_release))
             }
         }
-        is UpdateState.Ready -> Text(
-            stringResource(R.string.update_ready),
-            style = MaterialTheme.typography.bodySmall,
-            color = Muted,
-        )
         is UpdateState.Failed -> Text(
             updateErrorText(state),
             style = MaterialTheme.typography.bodySmall,
@@ -458,8 +443,5 @@ private fun updateErrorText(state: UpdateState.Failed): String {
         UpdateError.NETWORK -> stringResource(R.string.update_error_network)
         UpdateError.NOT_FOUND -> stringResource(R.string.update_error_not_found)
         UpdateError.NO_APK -> stringResource(R.string.update_error_no_apk)
-        UpdateError.CHECKSUM -> stringResource(R.string.update_error_checksum)
-        UpdateError.DOWNLOAD -> stringResource(R.string.update_error_download)
-        UpdateError.INSTALL -> stringResource(R.string.update_error_install)
     }
 }

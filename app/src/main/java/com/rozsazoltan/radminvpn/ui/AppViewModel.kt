@@ -10,7 +10,6 @@ import androidx.lifecycle.viewModelScope
 import com.rozsazoltan.radminvpn.data.EngineRepository
 import com.rozsazoltan.radminvpn.data.VpnRepository
 import com.rozsazoltan.radminvpn.model.AppSettings
-import com.rozsazoltan.radminvpn.update.ReleaseInfo
 import com.rozsazoltan.radminvpn.update.UpdateChannel
 import com.rozsazoltan.radminvpn.update.UpdateManager
 import kotlinx.coroutines.launch
@@ -35,10 +34,7 @@ class AppViewModel(val repo: VpnRepository, private val updater: UpdateManager) 
     fun checkForUpdates(channel: String) = viewModelScope.launch {
         updater.check(UpdateChannel.from(channel))
     }
-    fun installUpdate(release: ReleaseInfo, prNumber: Int? = null) = viewModelScope.launch {
-        updater.install(release, prNumber)
-    }
-    fun installPr(number: Int) = viewModelScope.launch { updater.installPr(number) }
+    fun checkPr(number: Int) = viewModelScope.launch { updater.checkPr(number) }
     fun resetUpdateState() = updater.reset()
 
     companion object {
