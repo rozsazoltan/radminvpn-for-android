@@ -12,6 +12,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -26,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -139,19 +145,27 @@ private fun NetworksCard(
                 Text(stringResource(R.string.no_networks_hint), style = MaterialTheme.typography.bodySmall, color = Muted)
             } else {
                 networks.sortedBy { it.name.lowercase() }.forEach { net ->
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    var expanded by rememberSaveable(net.networkId) { mutableStateOf(false) }
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) network@{
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(net.name, style = MaterialTheme.typography.bodyLarge)
-                                Text(
-                                    stringResource(roleLabel(net.ownRole)) + " · " +
-                                        pluralStringResource(R.plurals.members_count, net.memberCount, net.memberCount),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (net.pendingApproval) Red else Muted,
-                                )
+                            Row(
+                                Modifier.weight(1f).heightIn(min = 48.dp).toggleable(expanded) { expanded = it },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+                                Column(Modifier.weight(1f)) {
+                                    Text(net.name, style = MaterialTheme.typography.bodyLarge)
+                                    Text(
+                                        stringResource(roleLabel(net.ownRole)) + " · " +
+                                            pluralStringResource(R.plurals.members_count, net.memberCount, net.memberCount),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (net.pendingApproval) Red else Muted,
+                                    )
+                                }
                             }
                             TextButton(onClick = { onLeave(net) }) { Text(stringResource(R.string.leave_network)) }
                         }
+                        if (!expanded) return@network
                         Column(Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             if (net.members.isEmpty()) {
                                 Text(
