@@ -35,6 +35,7 @@ import com.rozsazoltan.radminvpn.model.MemberRole
 import com.rozsazoltan.radminvpn.model.NetworkInfo
 import com.rozsazoltan.radminvpn.ui.AppViewModel
 import com.rozsazoltan.radminvpn.ui.components.ConnectionCard
+import com.rozsazoltan.radminvpn.ui.theme.Mint
 import com.rozsazoltan.radminvpn.ui.theme.Muted
 import com.rozsazoltan.radminvpn.ui.theme.Red
 import com.rozsazoltan.radminvpn.ui.theme.Surface
@@ -63,10 +64,16 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit) {
             )
         }
         item {
-            NetworksCard(networks = snapshot.networks, onLeave = { confirmLeave = it })
+            NetworksCard(
+                networks = snapshot.networks,
+                onLeave = { confirmLeave = it },
+            )
         }
         item {
-            JoinNetworkCard(enabled = status.connected, onJoin = vm::join)
+            JoinNetworkCard(
+                enabled = status.connected,
+                onJoin = vm::join,
+            )
         }
         if (activity.isNotEmpty()) {
             item { ActivityCard(activity.take(6)) }
@@ -92,7 +99,10 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit) {
 }
 
 @Composable
-private fun NetworksCard(networks: List<NetworkInfo>, onLeave: (NetworkInfo) -> Unit) {
+private fun NetworksCard(
+    networks: List<NetworkInfo>,
+    onLeave: (NetworkInfo) -> Unit,
+) {
     Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.your_networks), style = MaterialTheme.typography.titleSmall)
@@ -101,17 +111,48 @@ private fun NetworksCard(networks: List<NetworkInfo>, onLeave: (NetworkInfo) -> 
                 Text(stringResource(R.string.no_networks_hint), style = MaterialTheme.typography.bodySmall, color = Muted)
             } else {
                 networks.sortedBy { it.name.lowercase() }.forEach { net ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(net.name, style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                stringResource(roleLabel(net.ownRole)) + " · " +
-                                    pluralStringResource(R.plurals.members_count, net.memberCount, net.memberCount),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (net.pendingApproval) Red else Muted,
-                            )
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(net.name, style = MaterialTheme.typography.bodyLarge)
+                                Text(
+                                    stringResource(roleLabel(net.ownRole)) + " · " +
+                                        pluralStringResource(R.plurals.members_count, net.memberCount, net.memberCount),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (net.pendingApproval) Red else Muted,
+                                )
+                            }
+                            TextButton(onClick = { onLeave(net) }) { Text(stringResource(R.string.leave_network)) }
                         }
-                        TextButton(onClick = { onLeave(net) }) { Text(stringResource(R.string.leave_network)) }
+                        Column(Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (net.members.isEmpty()) {
+                                Text(
+                                    stringResource(R.string.no_members_visible),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Muted,
+                                )
+                            } else {
+                                net.members.forEach { member ->
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(member.name, style = MaterialTheme.typography.bodyMedium)
+                                            Text(
+                                                member.vip + " · " + stringResource(roleLabel(member.role)),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = Muted,
+                                            )
+                                        }
+                                        Text(
+                                            stringResource(
+                                                if (member.online) R.string.member_online else R.string.member_offline,
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = if (member.online) Mint else Muted,
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -126,7 +167,10 @@ private fun roleLabel(role: MemberRole): Int = when (role) {
 }
 
 @Composable
-private fun JoinNetworkCard(enabled: Boolean, onJoin: (String, CharArray?) -> Unit) {
+private fun JoinNetworkCard(
+    enabled: Boolean,
+    onJoin: (String, CharArray?) -> Unit,
+) {
     var name by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var reveal by remember { mutableStateOf(false) }

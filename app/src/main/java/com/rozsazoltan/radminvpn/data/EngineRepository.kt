@@ -7,10 +7,15 @@ import com.rozsazoltan.radminvpn.engine.CommandResult
 import com.rozsazoltan.radminvpn.engine.Engine
 import com.rozsazoltan.radminvpn.engine.EngineEvent
 import com.rozsazoltan.radminvpn.engine.EngineState
+import com.rozsazoltan.radminvpn.engine.Ip
+import com.rozsazoltan.radminvpn.engine.LinkState
 import com.rozsazoltan.radminvpn.engine.NetworkOperation
 import com.rozsazoltan.radminvpn.model.ActivityEvent
 import com.rozsazoltan.radminvpn.model.AppSettings
 import com.rozsazoltan.radminvpn.model.ConnectionStatus
+import com.rozsazoltan.radminvpn.model.MemberRole
+import com.rozsazoltan.radminvpn.model.NetworkInfo
+import com.rozsazoltan.radminvpn.model.NetworkMember
 import com.rozsazoltan.radminvpn.model.Snapshot
 import com.rozsazoltan.radminvpn.util.localizedContext
 import com.rozsazoltan.radminvpn.vpn.EngineHost
@@ -182,19 +187,26 @@ class EngineRepository(
 /** Pure mapping from [EngineState] to the UI model (unit-tested). */
 object SnapshotMapper {
     fun map(state: EngineState, interfaceReady: Boolean, interfaceError: String?): Snapshot = Snapshot(
-        vip = state.vip?.let { com.rozsazoltan.radminvpn.engine.Ip.format(it) },
+        vip = state.vip?.let { Ip.format(it) },
         networks = state.networks.map { n ->
-            com.rozsazoltan.radminvpn.model.NetworkInfo(
+            NetworkInfo(
                 name = n.name,
                 networkId = n.networkId,
                 memberCount = n.memberCount,
-                ownRole = when (n.ownRole) {
-                    2L -> com.rozsazoltan.radminvpn.model.MemberRole.ADMIN
-                    1L -> com.rozsazoltan.radminvpn.model.MemberRole.MEMBER
-                    0L -> com.rozsazoltan.radminvpn.model.MemberRole.PENDING
-                    else -> com.rozsazoltan.radminvpn.model.MemberRole.UNKNOWN
-                },
+                ownRole = memberRole(n.ownRole),
                 pendingApproval = n.ownRole == 0L,
+                members = state.peers
+                    .filter { n.networkId in it.networkIds }
+                    .map { p ->
+                        NetworkMember(
+                            rid = p.rid,
+                            name = p.name,
+                            vip = Ip.format(p.vip),
+                            online = p.link == LinkState.CONNECTED,
+                            role = memberRole(p.roles[n.networkId]),
+                        )
+                    }
+                    .sortedWith(compareByDescending<NetworkMember> { it.online }.thenBy { it.name.lowercase() }),
             )
         },
         interfaceReady = interfaceReady,
@@ -202,6 +214,13 @@ object SnapshotMapper {
         rid = state.rid,
         nodeName = state.nodeName,
     )
+
+    private fun memberRole(role: Long?): MemberRole = when (role) {
+        2L -> MemberRole.ADMIN
+        1L -> MemberRole.MEMBER
+        0L -> MemberRole.PENDING
+        else -> MemberRole.UNKNOWN
+    }
 
     fun status(state: EngineState, running: Boolean): ConnectionStatus = when (state.phase) {
         EngineState.Phase.STOPPED -> ConnectionStatus(com.rozsazoltan.radminvpn.model.ConnectionPhase.IDLE, "", connected = false)
