@@ -111,6 +111,14 @@
     <string name="event_peer_connected_incoming">%1$s: conectado · %2$s (entrada)</string>
     <string name="event_peer_error">%1$s: %2$s</string>
     <string name="add_network">Adicionar rede</string>
+    <string name="settings_about">Sobre</string>
+    <string name="about_description">Cliente Android não oficial que conecta este telefone a uma rede Radmin VPN e atribui um endereço VPN.</string>
+    <string name="about_license">Licença</string>
+    <string name="about_source">Código-fonte</string>
+    <string name="about_issues">Rastreador de problemas</string>
+    <string name="about_legal_unavailable">O aviso legal está ausente nesta compilação.</string>
+    <string name="about_license_unavailable">O arquivo da licença está ausente nesta compilação.</string>
+    <string name="about_version_code">Código da versão %1$s</string>
     <string name="reconnect">Reconectar</string>
     <string name="notification_connection_lost">Conexão perdida. Reconecte para restaurar a VPN.</string>
     <string name="notification_permission_needed">É necessária permissão de VPN. Toque em Reconectar para concedê-la.</string>

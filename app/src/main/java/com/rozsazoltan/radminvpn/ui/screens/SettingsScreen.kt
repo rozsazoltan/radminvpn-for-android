@@ -32,15 +32,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rozsazoltan.radminvpn.R
 import com.rozsazoltan.radminvpn.engine.Protocol
 import com.rozsazoltan.radminvpn.model.AppSettings
 import com.rozsazoltan.radminvpn.ui.AppViewModel
 import com.rozsazoltan.radminvpn.ui.theme.Muted
-import com.rozsazoltan.radminvpn.ui.theme.Raised
 import com.rozsazoltan.radminvpn.ui.theme.Red
 import com.rozsazoltan.radminvpn.ui.theme.Surface
 
@@ -52,6 +53,7 @@ fun SettingsScreen(vm: AppViewModel) {
     var langMenu by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
     var showNotices by remember { mutableStateOf(false) }
+    var showLicense by remember { mutableStateOf(false) }
     val nameValid = runCatching { Protocol.validateNodeName(name.trim()) }.isSuccess
 
     LazyColumn(
@@ -144,20 +146,51 @@ fun SettingsScreen(vm: AppViewModel) {
             }
         }
 
+        item { SectionTitle(stringResource(R.string.settings_about)) }
         item {
             val context = LocalContext.current
-            val version = remember {
-                runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+            val uriHandler = LocalUriHandler.current
+            val legal = remember { plainNotice(readAsset(context, "LEGAL.md")) }
+            val packageInfo = remember {
+                runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
             }
-            Column(Modifier.padding(bottom = 24.dp)) {
-                TextButton(onClick = { showNotices = true }) {
-                    Text(stringResource(R.string.settings_third_party_notices))
+            val versionName = packageInfo?.versionName
+            val versionCode = packageInfo?.let { PackageInfoCompat.getLongVersionCode(it) }?.toString()
+            Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.about_description), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        legal.ifBlank { stringResource(R.string.about_legal_unavailable) },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Muted,
+                    )
+                    OutlinedButton(onClick = { showLicense = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.about_license))
+                    }
+                    OutlinedButton(onClick = { showNotices = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.settings_third_party_notices))
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(
+                            onClick = { runCatching { uriHandler.openUri(SOURCE_URL) } },
+                            modifier = Modifier.weight(1f),
+                        ) { Text(stringResource(R.string.about_source)) }
+                        TextButton(
+                            onClick = { runCatching { uriHandler.openUri(ISSUES_URL) } },
+                            modifier = Modifier.weight(1f),
+                        ) { Text(stringResource(R.string.about_issues)) }
+                    }
+                    Text(
+                        stringResource(R.string.version_label, versionName ?: "-"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Muted,
+                    )
+                    Text(
+                        stringResource(R.string.about_version_code, versionCode ?: "-"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Muted,
+                    )
                 }
-                Text(
-                    stringResource(R.string.version_label, version ?: "-"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Muted,
-                )
             }
         }
     }
@@ -181,26 +214,50 @@ fun SettingsScreen(vm: AppViewModel) {
 
     if (showNotices) {
         val context = LocalContext.current
-        val notice = remember { plainNotice(readThirdPartyNotices(context)) }
-        AlertDialog(
-            onDismissRequest = { showNotices = false },
-            title = { Text(stringResource(R.string.settings_third_party_notices)) },
-            text = {
-                Text(
-                    notice.ifBlank { stringResource(R.string.third_party_notices_unavailable) },
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { showNotices = false }) { Text(stringResource(R.string.close)) }
-            },
+        val notice = remember { plainNotice(readAsset(context, "THIRD_PARTY_NOTICES.md")) }
+        LegalDialog(
+            title = stringResource(R.string.settings_third_party_notices),
+            content = notice,
+            fallback = stringResource(R.string.third_party_notices_unavailable),
+            onDismiss = { showNotices = false },
+        )
+    }
+
+    if (showLicense) {
+        val context = LocalContext.current
+        val license = remember { plainNotice(readAsset(context, "LICENSE")) }
+        LegalDialog(
+            title = stringResource(R.string.about_license),
+            content = license,
+            fallback = stringResource(R.string.about_license_unavailable),
+            onDismiss = { showLicense = false },
         )
     }
 }
 
-private fun readThirdPartyNotices(context: android.content.Context): String = runCatching {
-    context.assets.open("THIRD_PARTY_NOTICES.md").bufferedReader().use { it.readText() }
+private const val SOURCE_URL = "https://github.com/rozsazoltan/radminvpn-for-android"
+private const val ISSUES_URL = "$SOURCE_URL/issues"
+
+@Composable
+private fun LegalDialog(title: String, content: String, fallback: String, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Text(
+                content.ifBlank { fallback },
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+        },
+    )
+}
+
+private fun readAsset(context: android.content.Context, name: String): String = runCatching {
+    context.assets.open(name).bufferedReader().use { it.readText() }
 }.getOrDefault("")
 
 private fun plainNotice(markdown: String): String = markdown.lineSequence()
