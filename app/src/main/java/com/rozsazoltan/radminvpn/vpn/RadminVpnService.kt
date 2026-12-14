@@ -7,6 +7,10 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -37,9 +41,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.DatagramSocket
@@ -63,6 +71,7 @@ class RadminVpnService : VpnService() {
         serviceGeneration = EngineHost.registerService()
     }
     private var watcher: Job? = null
+    private var bootWait: Job? = null
     private var tun: ParcelFileDescriptor? = null
     private var tunVip: Int? = null
     private var reader: Thread? = null
@@ -112,18 +121,41 @@ class RadminVpnService : VpnService() {
                 EngineHost.updateConfig { debugEndpoint(this, engineConfig(PreferencesStore(this).settings())) }
                 return START_STICKY
             }
-            else -> connect()
+            else -> connect(fromBoot = intent?.getBooleanExtra(EXTRA_FROM_BOOT, false) == true)
         }
         return START_STICKY
     }
 
-    private fun connect() {
+    private fun connect(fromBoot: Boolean = false) {
         startForegroundCompat(buildNotification(text(R.string.status_connecting)))
         if (prepare(this) != null) {
+            bootWait?.cancel()
+            bootWait = null
             EngineHost.setInterface(false, text(R.string.interface_permission_missing))
             notify(text(R.string.notification_permission_needed), reconnect = true)
             return
         }
+        // A duplicate Connect while boot is waiting for a network must not bypass the wait.
+        if (bootWait?.isActive == true) return
+        if (fromBoot && !hasInternet()) {
+            // After a reboot the broadcast can arrive before Wi-Fi or mobile data is usable.
+            // Keep the foreground service and wait for a network instead of burning the
+            // engine's connection retries while no network exists yet.
+            bootWait = scope.launch {
+                awaitNetworkReady(NETWORK_WAIT_MS)
+                lifecycle.withLock {
+                    if (isActive) {
+                        bootWait = null
+                        startEngineAndWatcher()
+                    }
+                }
+            }
+            return
+        }
+        startEngineAndWatcher()
+    }
+
+    private fun startEngineAndWatcher() {
         EngineHost.start(this, { debugEndpoint(this, engineConfig(PreferencesStore(this).settings())) }, protector)
         if (watcher?.isActive != true) {
             watcher = scope.launch {
@@ -163,7 +195,47 @@ class RadminVpnService : VpnService() {
         }
     }
 
+    private fun hasInternet(): Boolean {
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return false
+        val network = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+    }
+
+    /** Suspends until an internet-capable non-VPN network exists or the timeout elapses. */
+    private suspend fun awaitNetworkReady(timeoutMs: Long) {
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return
+        if (hasInternet()) return
+        withTimeoutOrNull(timeoutMs) {
+            suspendCancellableCoroutine { continuation ->
+                val done = AtomicBoolean(false)
+                val callback = object : ConnectivityManager.NetworkCallback() {
+                    override fun onAvailable(network: Network) {
+                        if (done.compareAndSet(false, true)) {
+                            runCatching { cm.unregisterNetworkCallback(this) }
+                            if (continuation.isActive) continuation.resume(Unit)
+                        }
+                    }
+                }
+                val request = NetworkRequest.Builder()
+                    .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                    .build()
+                if (runCatching { cm.registerNetworkCallback(request, callback) }.isFailure) {
+                    if (done.compareAndSet(false, true) && continuation.isActive) continuation.resume(Unit)
+                    return@suspendCancellableCoroutine
+                }
+                continuation.invokeOnCancellation {
+                    if (done.compareAndSet(false, true)) runCatching { cm.unregisterNetworkCallback(callback) }
+                }
+            }
+        }
+    }
+
     private fun disconnect() {
+        bootWait?.cancel()
+        bootWait = null
         scope.launch {
             lifecycle.withLock {
                 EngineHost.stop()
@@ -401,6 +473,8 @@ class RadminVpnService : VpnService() {
         const val ACTION_RETRY_INTERFACE = "com.rozsazoltan.radminvpn.RETRY_INTERFACE"
         const val ACTION_UPDATE_CONFIG = "com.rozsazoltan.radminvpn.UPDATE_CONFIG"
         const val ACTION_RECONNECT = "com.rozsazoltan.radminvpn.RECONNECT"
+        const val EXTRA_FROM_BOOT = "com.rozsazoltan.radminvpn.EXTRA_FROM_BOOT"
+        private const val NETWORK_WAIT_MS = 60_000L
 
         fun ensureChannel(context: Context) {
             val localized = localizedContext(context, PreferencesStore(context).settings().language)
@@ -440,10 +514,12 @@ class RadminVpnService : VpnService() {
             }.getOrElse { config }
         }
 
-        fun send(context: Context, action: String) {
+        fun send(context: Context, action: String, fromBoot: Boolean = false) {
             val intent = Intent(context, RadminVpnService::class.java).setAction(action)
             if (action == ACTION_CONNECT) {
-                ContextCompat.startForegroundService(context, intent)
+                if (fromBoot) intent.putExtra(EXTRA_FROM_BOOT, true)
+                runCatching { ContextCompat.startForegroundService(context, intent) }
+                    .onFailure { Log.w(TAG, "Could not start service for $action: ${it.javaClass.simpleName}") }
             } else {
                 runCatching { context.startService(intent) }
             }

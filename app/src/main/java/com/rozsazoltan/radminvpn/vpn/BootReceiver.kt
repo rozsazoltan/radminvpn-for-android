@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.rozsazoltan.radminvpn.MainActivity
 import com.rozsazoltan.radminvpn.R
@@ -35,13 +36,19 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 val app = context.applicationContext
                 val settings = PreferencesStore(app).settings()
-                val hasIdentity = runCatching { EncryptedIdentityStore(app).load() != null }.getOrDefault(false)
-                val consentGranted = VpnService.prepare(app) == null
-                when (BootPolicy.decide(settings.startOnBoot, hasIdentity, consentGranted)) {
-                    BootAction.START -> RadminVpnService.send(app, RadminVpnService.ACTION_CONNECT)
+                val hasIdentity = runCatching { EncryptedIdentityStore(app).load() != null }
+                    .onFailure { Log.w(TAG, "Boot identity unavailable: ${it.javaClass.simpleName}") }
+                    .getOrDefault(false)
+                val consentGranted = runCatching { VpnService.prepare(app) == null }.getOrDefault(false)
+                val action = BootPolicy.decide(settings.startOnBoot, hasIdentity, consentGranted)
+                Log.i(TAG, "Boot action $action (enabled=${settings.startOnBoot}, identity=$hasIdentity, consent=$consentGranted)")
+                when (action) {
+                    BootAction.START -> RadminVpnService.send(app, RadminVpnService.ACTION_CONNECT, fromBoot = true)
                     BootAction.ASK_CONSENT -> notifyPermissionNeeded(app, settings.language)
                     BootAction.NONE -> Unit
                 }
+            } catch (e: Exception) {
+                Log.w(TAG, "Boot start failed: ${e.javaClass.simpleName}")
             } finally {
                 pending.finish()
             }
@@ -70,6 +77,7 @@ class BootReceiver : BroadcastReceiver() {
     }
 
     private companion object {
+        const val TAG = "RadminVPN"
         const val BOOT_NOTIFICATION_ID = 42
     }
 }
