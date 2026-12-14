@@ -108,6 +108,7 @@
     <string name="event_peer_connected">%1$s: connected · %2$s</string>
     <string name="event_peer_connected_incoming">%1$s: connected · %2$s (incoming)</string>
     <string name="event_peer_error">%1$s: %2$s</string>
+    <string name="add_network">Add network</string>
     <string name="reconnect">Reconnect</string>
     <string name="notification_connection_lost">Connection lost. Reconnect to restore the VPN.</string>
     <string name="notification_permission_needed">VPN permission is needed. Tap Reconnect to grant it.</string>

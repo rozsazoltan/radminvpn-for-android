@@ -112,6 +112,7 @@
     <string name="event_peer_connected">%1$s: подключено · %2$s</string>
     <string name="event_peer_connected_incoming">%1$s: подключено · %2$s (входящее)</string>
     <string name="event_peer_error">%1$s: %2$s</string>
+    <string name="add_network">Добавить сеть</string>
     <string name="reconnect">Переподключить</string>
     <string name="notification_connection_lost">Соединение потеряно. Переподключитесь, чтобы восстановить VPN.</string>
     <string name="notification_permission_needed">Нужно разрешение VPN. Нажмите «Переподключить», чтобы выдать его.</string>

@@ -106,6 +106,7 @@
     <string name="event_peer_connected">%1$s: đã kết nối · %2$s</string>
     <string name="event_peer_connected_incoming">%1$s: đã kết nối · %2$s (đến)</string>
     <string name="event_peer_error">%1$s: %2$s</string>
+    <string name="add_network">Thêm mạng</string>
     <string name="reconnect">Kết nối lại</string>
     <string name="notification_connection_lost">Mất kết nối. Kết nối lại để khôi phục VPN.</string>
     <string name="notification_permission_needed">Cần quyền VPN. Nhấn Kết nối lại để cấp quyền.</string>

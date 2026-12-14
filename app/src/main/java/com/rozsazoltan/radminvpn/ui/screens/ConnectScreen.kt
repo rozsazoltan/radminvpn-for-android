@@ -5,14 +5,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,6 +52,9 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit) {
     val status by vm.status.collectAsStateWithLifecycle()
     val activity by vm.activity.collectAsStateWithLifecycle()
     var confirmLeave by remember { mutableStateOf<NetworkInfo?>(null) }
+    var showJoin by remember { mutableStateOf(false) }
+    var showActivity by remember { mutableStateOf(false) }
+    val hasNetworks = snapshot.networks.isNotEmpty()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -67,17 +74,26 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit) {
             NetworksCard(
                 networks = snapshot.networks,
                 onLeave = { confirmLeave = it },
+                onAdd = if (hasNetworks && !showJoin) ({ showJoin = true }) else null,
             )
         }
-        item {
-            JoinNetworkCard(
-                enabled = status.connected,
-                onJoin = vm::join,
-            )
+        if (!hasNetworks || showJoin) {
+            item {
+                JoinNetworkCard(
+                    enabled = status.connected,
+                    onJoin = vm::join,
+                    onCancel = if (hasNetworks) ({ showJoin = false }) else null,
+                    onDone = { showJoin = false },
+                )
+            }
         }
         if (activity.isNotEmpty()) {
-            item { ActivityCard(activity.take(6)) }
+            item { ActivitySummaryCard(events = activity) { showActivity = true } }
         }
+    }
+
+    if (showActivity) {
+        ActivityDialog(events = activity, onDismiss = { showActivity = false })
     }
 
     confirmLeave?.let { net ->
@@ -102,6 +118,7 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit) {
 private fun NetworksCard(
     networks: List<NetworkInfo>,
     onLeave: (NetworkInfo) -> Unit,
+    onAdd: (() -> Unit)?,
 ) {
     Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -155,6 +172,11 @@ private fun NetworksCard(
                         }
                     }
                 }
+                onAdd?.let {
+                    OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.add_network))
+                    }
+                }
             }
         }
     }
@@ -170,6 +192,8 @@ private fun roleLabel(role: MemberRole): Int = when (role) {
 private fun JoinNetworkCard(
     enabled: Boolean,
     onJoin: (String, CharArray?) -> Unit,
+    onCancel: (() -> Unit)?,
+    onDone: () -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -216,26 +240,52 @@ private fun JoinNetworkCard(
                             name = ""
                             password = ""
                             reveal = false
+                            onDone()
                         }
                     },
                 ) { Text(stringResource(R.string.start_join)) }
+                if (onCancel != null) {
+                    TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ActivityCard(events: List<ActivityEvent>) {
+private fun ActivitySummaryCard(events: List<ActivityEvent>, onOpen: () -> Unit) {
+    val latestError = events.firstOrNull { it.isError }
     Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.recent_activity), style = MaterialTheme.typography.titleSmall)
-            events.forEach { event ->
-                Text(
-                    event.text,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (event.isError) Red else Muted,
-                )
+            latestError?.let {
+                Text(it.text, style = MaterialTheme.typography.bodySmall, color = Red)
             }
+            TextButton(onClick = onOpen) { Text(stringResource(R.string.recent_activity)) }
         }
     }
+}
+
+@Composable
+private fun ActivityDialog(events: List<ActivityEvent>, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.recent_activity)) },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                events.forEach { event ->
+                    Text(
+                        event.text,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (event.isError) Red else Muted,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+        },
+    )
 }
