@@ -69,6 +69,7 @@ data class AppSettings(
     val nodeName: String = "",
     val forceRelay: Boolean = false,
     val startOnBoot: Boolean = false,
+    val updateChannel: String = "stable",
 ) {
     /** Ranges preserved from `storage.rs::Settings`. */
     fun normalized(): AppSettings = copy(
@@ -76,9 +77,11 @@ data class AppSettings(
         reconnectBaseDelaySeconds = reconnectBaseDelaySeconds.coerceIn(1, 30),
         language = if (language in LANGUAGES) language else "system",
         nodeName = nodeName.trim(),
+        updateChannel = if (updateChannel in UPDATE_CHANNELS) updateChannel else "stable",
     )
 
     companion object {
         val LANGUAGES = listOf("system", "en", "pt", "ru", "vi", "zh")
+        val UPDATE_CHANNELS = listOf("stable", "prerelease")
     }
 }

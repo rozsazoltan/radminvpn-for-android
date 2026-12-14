@@ -21,7 +21,8 @@ The app has two screens:
   optional password.
 - **Settings**: device name (defaults to the phone name and stays editable),
   language, auto-connect, reconnect behaviour, relay-only mode, start after
-  restart, the device identity and an About section.
+  restart, update channel and PR test builds, the device identity and an About
+  section.
 
 It does not browse public networks, discover LAN peers, batch-join, keep
 favorites or run RTT probes.
@@ -101,8 +102,26 @@ secrets:
 
 The workflow computes the next version, builds and signs the release APK, pushes
 the version commit and `vVERSION` tag, publishes the GitHub release with the APK
-and `SHA256SUMS`, then deletes its temporary workflow artifact. The normal test
+and `SHA256SUMS`, then deletes its temporary workflow artifact. Set the optional
+`prerelease` input to mark the GitHub release as a pre-release. The normal test
 workflow does not upload artifacts.
+
+### In-app updates and PR builds
+
+Settings has an Updates section with a channel selector. Stable is the default
+and follows regular GitHub releases; Prerelease also accepts GitHub pre-releases.
+The app downloads the chosen APK to its cache, verifies it against
+`SHA256SUMS`, and opens the system installer. Installing requires the Android
+"install unknown apps" permission for this app.
+
+To test a pull request, run the manual `pr-build` workflow on `master` with the
+PR number. It builds the PR merge ref with `versionName = "0.0.0"` and no signing
+secrets exposed to PR code, then a separate job signs the APK with the release
+key, publishes it as the GitHub pre-release `pr-<number>` with `SHA256SUMS`,
+comments the download link, checksum and run link on the PR, and deletes the
+temporary workflow artifact. Enter the PR number in the Updates section to fetch
+and install that build. PR builds keep the PR's base `versionCode`; Android
+rejects installing a lower `versionCode` over a newer build.
 
 ## Languages
 

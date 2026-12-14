@@ -19,6 +19,9 @@ Kotlin in `engine/` with no JNI and no Android imports.
   `vpn/EngineHost`), `AndroidStores`/`Codecs` (persistence) and
   `PreferenceTransactions`. The repository localizes `EngineEvent` messages for
   the activity list. The UI talks only to the interface.
+- `update/`: `Updates.kt` (pure release parsing, CalVer comparison and checksum
+  parsing) and `UpdateManager.kt` (GitHub API, APK download, SHA-256 check and
+  system installer). The update channel is stored in `AppSettings.updateChannel`.
 - `util/`: validation in `Format.kt`; `Localization.kt` builds a context for the
   selected in-app language (including notifications and activity messages).
 - `ui/screens/`: exactly two destinations, `Connect` and `Settings`. Reusable
@@ -94,7 +97,14 @@ JDK 17 is the supported toolchain for AGP 8.5. The debug APK is written to
   `--date YYYY-MM-DD` when testing). Never derive versions from the build clock.
 - The manual `release` workflow on `master` bumps the version, builds a signed
   APK, commits the bump, tags it, publishes the GitHub release, and deletes its
-  temporary workflow artifact. It requires the `RADMINVPN_*` signing secrets.
+  temporary workflow artifact. It requires the `RADMINVPN_*` signing secrets. The
+  optional `prerelease` input marks the release as a GitHub pre-release.
+- The manual `pr-build` workflow on `master` takes a PR number, builds
+  `refs/pull/<n>/merge` with `versionName = "0.0.0"` in a job without secrets,
+  then signs and publishes it from the trusted master checkout as the GitHub
+  pre-release `pr-<n>` with `SHA256SUMS`, comments on the PR, and deletes the
+  temporary workflow artifact. Never expose signing secrets to a checkout of PR
+  code.
 - The normal test workflow uploads no artifacts.
 
 ## Tests

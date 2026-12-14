@@ -27,15 +27,16 @@ class CodecsTest {
     fun settingsRoundTripAndClampRanges() {
         val s = AppSettings(
             language = "ru", reconnectAttempts = 7, reconnectBaseDelaySeconds = 9, forceRelay = true,
-            startOnBoot = true,
+            startOnBoot = true, updateChannel = "prerelease",
         )
         assertEquals(s, Codecs.decodeSettings(Codecs.encodeSettings(s)))
         val wild = Codecs.decodeSettings(
-            """{"reconnect_attempts":99,"reconnect_base_delay_seconds":0,"language":"xx"}""",
+            """{"reconnect_attempts":99,"reconnect_base_delay_seconds":0,"language":"xx","update_channel":"nightly"}""",
         )
         assertEquals(10, wild.reconnectAttempts)
         assertEquals(1, wild.reconnectBaseDelaySeconds)
         assertEquals("system", wild.language)
+        assertEquals("stable", wild.updateChannel)
     }
 
     @Test
