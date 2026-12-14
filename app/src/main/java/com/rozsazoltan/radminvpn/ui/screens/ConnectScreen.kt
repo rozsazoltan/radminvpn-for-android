@@ -12,6 +12,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.net.Uri
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -37,6 +46,7 @@ import com.rozsazoltan.radminvpn.R
 import com.rozsazoltan.radminvpn.model.ActivityEvent
 import com.rozsazoltan.radminvpn.model.MemberRole
 import com.rozsazoltan.radminvpn.model.NetworkInfo
+import com.rozsazoltan.radminvpn.model.NetworkMember
 import com.rozsazoltan.radminvpn.ui.AppViewModel
 import com.rozsazoltan.radminvpn.ui.components.ConnectionCard
 import com.rozsazoltan.radminvpn.ui.theme.Mint
@@ -74,6 +84,7 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit) {
             NetworksCard(
                 networks = snapshot.networks,
                 onLeave = { confirmLeave = it },
+                onPing = vm.repo::ping,
                 onAdd = if (hasNetworks && !showJoin) ({ showJoin = true }) else null,
             )
         }
@@ -118,6 +129,7 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit) {
 private fun NetworksCard(
     networks: List<NetworkInfo>,
     onLeave: (NetworkInfo) -> Unit,
+    onPing: suspend (Long) -> Double?,
     onAdd: (() -> Unit)?,
 ) {
     Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
@@ -150,7 +162,14 @@ private fun NetworksCard(
                                 )
                             } else {
                                 net.members.forEach { member ->
-                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    var selected by remember(net.networkId, member.rid) { mutableStateOf(false) }
+                                    if (selected) {
+                                        MemberDialog(member, onPing) { selected = false }
+                                    }
+                                    Row(
+                                        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { selected = true },
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
                                         Column(Modifier.weight(1f)) {
                                             Text(member.name, style = MaterialTheme.typography.bodyMedium)
                                             Text(
@@ -180,6 +199,52 @@ private fun NetworksCard(
             }
         }
     }
+}
+
+@Composable
+private fun MemberDialog(member: NetworkMember, onPing: suspend (Long) -> Double?, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var pending by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(member.name) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.vpn_address_label, member.vip))
+                Text(stringResource(roleLabel(member.role)))
+                Text(stringResource(if (member.online) R.string.member_online else R.string.member_offline))
+                TextButton(onClick = {
+                    context.getSystemService(ClipboardManager::class.java)
+                        ?.setPrimaryClip(ClipData.newPlainText(member.name, member.vip))
+                    onClose()
+                }) { Text(stringResource(R.string.copy_ip)) }
+                TextButton(enabled = member.online && !pending, onClick = {
+                    pending = true
+                    result = null
+                    scope.launch {
+                        val millis = withTimeoutOrNull(10_000) { onPing(member.rid) }
+                        result = if (millis == null) context.getString(R.string.ping_failed)
+                            else context.getString(R.string.ping_result, millis)
+                        pending = false
+                    }
+                }) { Text(stringResource(R.string.member_ping)) }
+                TextButton(onClick = {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("smb://${member.vip}/"))
+                    try {
+                        context.startActivity(intent)
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        result = context.getString(R.string.smb_unavailable)
+                    } catch (_: SecurityException) {
+                        result = context.getString(R.string.smb_unavailable)
+                    }
+                }) { Text(stringResource(R.string.shared_folders)) }
+                result?.let { Text(it) }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
+    )
 }
 
 private fun roleLabel(role: MemberRole): Int = when (role) {

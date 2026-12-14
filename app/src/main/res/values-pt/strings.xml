@@ -151,4 +151,10 @@
     <string name="update_pr_not_found">Nenhum build encontrado para o PR #%1$d.</string>
     <string name="update_pr_available">Pull request #%1$d: build disponível.</string>
     <string name="update_pr_note">Builds de PR usam a versão 0.0.0 e ficam disponíveis como pré-lançamentos do GitHub com a tag pr-&lt;number&gt;. Abra a página da versão para baixar o APK.</string>
+    <string name="copy_ip">Copiar endereço IP</string>
+    <string name="member_ping">Ping</string>
+    <string name="ping_result">%1$.1f ms</string>
+    <string name="ping_failed">Falha no ping.</string>
+    <string name="shared_folders">Pastas compartilhadas</string>
+    <string name="smb_unavailable">Nenhum aplicativo disponível pode abrir links SMB.</string>
 </resources>

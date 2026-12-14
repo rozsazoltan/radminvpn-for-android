@@ -147,4 +147,10 @@
     <string name="update_pr_not_found">未找到 PR #%1$d 的构建。</string>
     <string name="update_pr_available">拉取请求 #%1$d：构建可用。</string>
     <string name="update_pr_note">PR 构建使用版本 0.0.0，并以标签 pr-&lt;number&gt; 作为 GitHub 预发布版本保留。打开发布页面以下载 APK。</string>
+    <string name="copy_ip">复制 IP 地址</string>
+    <string name="member_ping">Ping</string>
+    <string name="ping_result">%1$.1f 毫秒</string>
+    <string name="ping_failed">Ping 失败。</string>
+    <string name="shared_folders">共享文件夹</string>
+    <string name="smb_unavailable">没有可打开 SMB 链接的应用。</string>
 </resources>

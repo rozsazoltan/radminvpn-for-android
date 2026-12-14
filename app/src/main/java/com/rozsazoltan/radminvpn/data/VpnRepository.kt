@@ -25,6 +25,7 @@ interface VpnRepository {
     /** [password] is null for a network without a password; the repository zeroes it after use. */
     suspend fun join(name: String, password: CharArray?)
     suspend fun leaveNetwork(networkId: String)
+    suspend fun ping(rid: Long): Double?
 
     suspend fun saveSettings(next: AppSettings)
     suspend fun resetIdentity()
