@@ -62,7 +62,7 @@ fun SettingsScreen(vm: AppViewModel) {
     var showNotices by remember { mutableStateOf(false) }
     var showLicense by remember { mutableStateOf(false) }
     val update by vm.updateState.collectAsStateWithLifecycle()
-    var channelMenu by remember { mutableStateOf(false) }
+    var confirmPreview by remember { mutableStateOf(false) }
     var prInput by remember { mutableStateOf("") }
     val busy = update is UpdateState.Checking || update is UpdateState.Downloading || update is UpdateState.Verifying
     val nameValid = runCatching { Protocol.validateNodeName(name.trim()) }.isSuccess
@@ -159,25 +159,32 @@ fun SettingsScreen(vm: AppViewModel) {
 
         item { SectionTitle(stringResource(R.string.settings_updates)) }
         item {
+            val channel = UpdateChannel.from(current.updateChannel)
             Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { channelMenu = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(channelLabel(current.updateChannel))
-                    }
-                    DropdownMenu(expanded = channelMenu, onDismissRequest = { channelMenu = false }) {
-                        AppSettings.UPDATE_CHANNELS.forEach { code ->
-                            DropdownMenuItem(text = { Text(channelLabel(code)) }, onClick = {
-                                vm.saveSettings(current.copy(updateChannel = code))
-                                vm.resetUpdateState()
-                                channelMenu = false
-                            })
+                    if (channel == UpdateChannel.STABLE) {
+                        Text(
+                            stringResource(R.string.update_channel_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Muted,
+                        )
+                        TextButton(enabled = !busy, onClick = { confirmPreview = true }) {
+                            Text(stringResource(R.string.update_preview_link), color = Muted)
+                        }
+                    } else {
+                        Text(
+                            stringResource(R.string.update_preview_active),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Muted,
+                        )
+                        TextButton(enabled = !busy, onClick = {
+                            vm.saveSettings(current.copy(updateChannel = UpdateChannel.STABLE.key))
+                            vm.resetUpdateState()
+                            prInput = ""
+                        }) {
+                            Text(stringResource(R.string.update_switch_stable), color = Muted)
                         }
                     }
-                    Text(
-                        stringResource(R.string.update_channel_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Muted,
-                    )
                     Button(
                         enabled = !busy,
                         onClick = { vm.checkForUpdates(current.updateChannel) },
@@ -186,28 +193,30 @@ fun SettingsScreen(vm: AppViewModel) {
                         Text(stringResource(if (update is UpdateState.Checking) R.string.update_checking else R.string.update_check))
                     }
                     UpdateStatus(update, onInstall = { release, pr -> vm.installUpdate(release, pr) })
-                    Text(stringResource(R.string.update_pr_title), style = MaterialTheme.typography.titleSmall)
-                    OutlinedTextField(
-                        value = prInput,
-                        onValueChange = { value ->
-                            prInput = value.filter(Char::isDigit).take(9)
-                            if ((update as? UpdateState.Failed)?.prNumber != null) vm.resetUpdateState()
-                        },
-                        label = { Text(stringResource(R.string.update_pr_hint)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedButton(
-                        enabled = !busy && (prInput.toIntOrNull() ?: 0) > 0,
-                        onClick = { prInput.toIntOrNull()?.takeIf { it > 0 }?.let(vm::installPr) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.update_pr_button)) }
-                    Text(
-                        stringResource(R.string.update_pr_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Muted,
-                    )
+                    if (channel == UpdateChannel.PRERELEASE) {
+                        Text(stringResource(R.string.update_pr_title), style = MaterialTheme.typography.titleSmall)
+                        OutlinedTextField(
+                            value = prInput,
+                            onValueChange = { value ->
+                                prInput = value.filter(Char::isDigit).take(9)
+                                if ((update as? UpdateState.Failed)?.prNumber != null) vm.resetUpdateState()
+                            },
+                            label = { Text(stringResource(R.string.update_pr_hint)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedButton(
+                            enabled = !busy && (prInput.toIntOrNull() ?: 0) > 0,
+                            onClick = { prInput.toIntOrNull()?.takeIf { it > 0 }?.let(vm::installPr) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.update_pr_button)) }
+                        Text(
+                            stringResource(R.string.update_pr_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Muted,
+                        )
+                    }
                 }
             }
         }
@@ -299,6 +308,26 @@ fun SettingsScreen(vm: AppViewModel) {
             onDismiss = { showLicense = false },
         )
     }
+
+    if (confirmPreview) {
+        AlertDialog(
+            onDismissRequest = { confirmPreview = false },
+            title = { Text(stringResource(R.string.update_preview_title)) },
+            text = { Text(stringResource(R.string.update_preview_desc)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.saveSettings(current.copy(updateChannel = UpdateChannel.PRERELEASE.key))
+                    vm.resetUpdateState()
+                    confirmPreview = false
+                }) { Text(stringResource(R.string.update_enable_previews)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmPreview = false }) {
+                    Text(stringResource(R.string.update_keep_stable))
+                }
+            },
+        )
+    }
 }
 
 private const val SOURCE_URL = "https://github.com/rozsazoltan/radminvpn-for-android"
@@ -366,12 +395,6 @@ private fun langLabel(code: String): String = when (code) {
     "vi" -> stringResource(R.string.lang_vi)
     "zh" -> stringResource(R.string.lang_zh)
     else -> stringResource(R.string.lang_system)
-}
-
-@Composable
-private fun channelLabel(key: String): String = when (UpdateChannel.from(key)) {
-    UpdateChannel.STABLE -> stringResource(R.string.update_channel_stable)
-    UpdateChannel.PRERELEASE -> stringResource(R.string.update_channel_prerelease)
 }
 
 @Composable

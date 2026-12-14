@@ -21,7 +21,9 @@ Kotlin in `engine/` with no JNI and no Android imports.
   the activity list. The UI talks only to the interface.
 - `update/`: `Updates.kt` (pure release parsing, CalVer comparison and checksum
   parsing) and `UpdateManager.kt` (GitHub API, APK download, SHA-256 check and
-  system installer). The update channel is stored in `AppSettings.updateChannel`.
+  system installer). The update channel is stored in `AppSettings.updateChannel`;
+  stable is the default, enabling prerelease requires the warning dialog, and
+  the PR test field is shown only on the prerelease channel.
 - `util/`: validation in `Format.kt`; `Localization.kt` builds a context for the
   selected in-app language (including notifications and activity messages).
 - `ui/screens/`: exactly two destinations, `Connect` and `Settings`. Reusable

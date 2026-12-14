@@ -108,20 +108,23 @@ workflow does not upload artifacts.
 
 ### In-app updates and PR builds
 
-Settings has an Updates section with a channel selector. Stable is the default
-and follows regular GitHub releases; Prerelease also accepts GitHub pre-releases.
-The app downloads the chosen APK to its cache, verifies it against
-`SHA256SUMS`, and opens the system installer. Installing requires the Android
-"install unknown apps" permission for this app.
+Settings has an Updates section. Stable is the default and follows regular
+GitHub releases. A muted Preview builds link opens a warning; confirming it
+switches to the Prerelease channel, which also accepts GitHub pre-releases and
+shows the PR test field. Switch to stable turns it off again. The app downloads
+the chosen APK to its cache, verifies it against `SHA256SUMS`, and opens the
+system installer. Installing requires the Android "install unknown apps"
+permission for this app.
 
 To test a pull request, run the manual `pr-build` workflow on `master` with the
 PR number. It builds the PR merge ref with `versionName = "0.0.0"` and no signing
 secrets exposed to PR code, then a separate job signs the APK with the release
 key, publishes it as the GitHub pre-release `pr-<number>` with `SHA256SUMS`,
 comments the download link, checksum and run link on the PR, and deletes the
-temporary workflow artifact. Enter the PR number in the Updates section to fetch
-and install that build. PR builds keep the PR's base `versionCode`; Android
-rejects installing a lower `versionCode` over a newer build.
+temporary workflow artifact. In the Prerelease channel, enter the PR number in
+the Updates section to fetch and install that build. PR builds keep the PR's
+base `versionCode`; Android rejects installing a lower `versionCode` over a
+newer build.
 
 ## Languages
 
