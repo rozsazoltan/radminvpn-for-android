@@ -88,7 +88,7 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit) {
             }
         }
         if (activity.isNotEmpty()) {
-            item { ActivitySummaryCard(events = activity) { showActivity = true } }
+            item { ActivityCard { showActivity = true } }
         }
     }
 
@@ -253,13 +253,9 @@ private fun JoinNetworkCard(
 }
 
 @Composable
-private fun ActivitySummaryCard(events: List<ActivityEvent>, onOpen: () -> Unit) {
-    val latestError = events.firstOrNull { it.isError }
+private fun ActivityCard(onOpen: () -> Unit) {
     Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            latestError?.let {
-                Text(it.text, style = MaterialTheme.typography.bodySmall, color = Red)
-            }
             TextButton(onClick = onOpen) { Text(stringResource(R.string.recent_activity)) }
         }
     }
