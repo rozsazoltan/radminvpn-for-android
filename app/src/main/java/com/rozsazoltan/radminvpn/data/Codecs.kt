@@ -41,6 +41,7 @@ object Codecs {
         .put("node_name", s.nodeName)
         .put("force_relay", s.forceRelay)
         .put("start_on_boot", s.startOnBoot)
+        .put("update_channel", s.updateChannel)
         .toString()
 
     fun decodeSettings(text: String): AppSettings {
@@ -55,6 +56,7 @@ object Codecs {
             nodeName = o.optString("node_name", d.nodeName),
             forceRelay = o.optBoolean("force_relay", d.forceRelay),
             startOnBoot = o.optBoolean("start_on_boot", d.startOnBoot),
+            updateChannel = o.optString("update_channel", d.updateChannel),
         ).normalized()
     }
 }

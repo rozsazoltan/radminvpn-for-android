@@ -1,0 +1,222 @@
+name: pr-build
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+        type: string
+
+concurrency:
+  group: pr-build-${{ github.event.inputs.pr }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref_name == 'master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      pr: ${{ steps.meta.outputs.pr }}
+      commit: ${{ steps.prep.outputs.commit }}
+      code: ${{ steps.prep.outputs.code }}
+    steps:
+      - name: Validate PR number
+        id: meta
+        env:
+          PR_NUMBER: ${{ inputs.pr }}
+        run: |
+          if ! [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::PR number must be a positive integer"
+            exit 1
+          fi
+          echo "pr=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/pull/${{ steps.meta.outputs.pr }}/merge
+          fetch-depth: 1
+      - name: Prepare PR version
+        id: prep
+        run: |
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          code="$(grep -m1 -oE 'versionCode = [0-9]+' app/build.gradle.kts | awk '{print $3}')"
+          if [ -z "$code" ]; then
+            echo "::error::versionCode not found"
+            exit 1
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          path = Path("app/build.gradle.kts")
+          text = path.read_text()
+          updated, count = re.subn(r'versionName = "[^"]*"', 'versionName = "0.0.0"', text, count=1)
+          if count != 1:
+              raise SystemExit("versionName not found")
+          path.write_text(updated)
+          PY
+          grep -q 'versionName = "0.0.0"' app/build.gradle.kts
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        run: ./scripts/setup-android-sdk.sh
+      - name: Build release APK without signing secrets
+        run: ./gradlew :app:assembleRelease
+      - name: Stage unsigned APK
+        env:
+          PR_NUMBER: ${{ steps.meta.outputs.pr }}
+        run: |
+          apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n1)"
+          if [ -z "$apk" ]; then
+            echo "::error::APK not found"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$apk" "dist/radminvpn-0.0.0-pr${PR_NUMBER}.apk"
+          ls -l dist
+      - uses: actions/upload-artifact@v7
+        id: upload
+        with:
+          name: pr-apk-${{ steps.meta.outputs.pr }}
+          path: dist/radminvpn-0.0.0-pr${{ steps.meta.outputs.pr }}.apk
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref_name == 'master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+          fetch-depth: 1
+          sparse-checkout: scripts
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK
+        run: ./scripts/setup-android-sdk.sh
+      - uses: actions/download-artifact@v7
+        with:
+          name: pr-apk-${{ needs.build.outputs.pr }}
+          path: dist
+      - name: Decode signing secrets
+        env:
+          RADMINVPN_KEYSTORE_BASE64: ${{ secrets.RADMINVPN_KEYSTORE_BASE64 }}
+          RADMINVPN_KEYSTORE_PASSWORD: ${{ secrets.RADMINVPN_KEYSTORE_PASSWORD }}
+          RADMINVPN_KEY_ALIAS: ${{ secrets.RADMINVPN_KEY_ALIAS }}
+          RADMINVPN_KEY_PASSWORD: ${{ secrets.RADMINVPN_KEY_PASSWORD }}
+        run: |
+          required=(
+            RADMINVPN_KEYSTORE_BASE64
+            RADMINVPN_KEYSTORE_PASSWORD
+            RADMINVPN_KEY_ALIAS
+            RADMINVPN_KEY_PASSWORD
+          )
+          missing=()
+          for name in "${required[@]}"; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ "${#missing[@]}" -ne 0 ]; then
+            echo "::error::Set repository secrets: ${missing[*]}"
+            exit 1
+          fi
+          echo "$RADMINVPN_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/radminvpn-release.jks"
+          chmod 600 "$RUNNER_TEMP/radminvpn-release.jks"
+      - name: Sign APK and create checksums
+        env:
+          PR_NUMBER: ${{ needs.build.outputs.pr }}
+          RADMINVPN_KEYSTORE_PASSWORD: ${{ secrets.RADMINVPN_KEYSTORE_PASSWORD }}
+          RADMINVPN_KEY_ALIAS: ${{ secrets.RADMINVPN_KEY_ALIAS }}
+          RADMINVPN_KEY_PASSWORD: ${{ secrets.RADMINVPN_KEY_PASSWORD }}
+        run: |
+          apk="dist/radminvpn-0.0.0-pr${PR_NUMBER}.apk"
+          test -f "$apk"
+          sdk="${ANDROID_HOME:-$HOME/Android/Sdk}"
+          apksigner="$sdk/build-tools/34.0.0/apksigner"
+          test -x "$apksigner"
+          mkdir -p release
+          out="release/radminvpn-0.0.0-pr${PR_NUMBER}.apk"
+          "$apksigner" sign \
+            --ks "$RUNNER_TEMP/radminvpn-release.jks" \
+            --ks-pass "env:RADMINVPN_KEYSTORE_PASSWORD" \
+            --ks-key-alias "$RADMINVPN_KEY_ALIAS" \
+            --key-pass "env:RADMINVPN_KEY_PASSWORD" \
+            --out "$out" \
+            "$apk"
+          "$apksigner" verify --print-certs "$out"
+          (cd release && sha256sum "radminvpn-0.0.0-pr${PR_NUMBER}.apk" > SHA256SUMS)
+          cat release/SHA256SUMS
+      - name: Publish PR prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.build.outputs.pr }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+          CODE: ${{ needs.build.outputs.code }}
+        run: |
+          tag="pr-${PR_NUMBER}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release delete "$tag" --yes --cleanup-tag
+          fi
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}" >/dev/null 2>&1; then
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/git/refs/tags/${tag}"
+          fi
+          notes="Release-signed test build for pull request #${PR_NUMBER}. versionName 0.0.0, versionCode ${CODE}, commit ${COMMIT}."
+          gh release create "$tag" \
+            "release/radminvpn-0.0.0-pr${PR_NUMBER}.apk" \
+            "release/SHA256SUMS" \
+            --target "$COMMIT" \
+            --title "PR #${PR_NUMBER} build 0.0.0" \
+            --notes "$notes" \
+            --prerelease
+      - name: Comment on pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.build.outputs.pr }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+          CODE: ${{ needs.build.outputs.code }}
+        run: |
+          sha="$(awk '{print $1}' release/SHA256SUMS)"
+          apk_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/pr-${PR_NUMBER}/radminvpn-0.0.0-pr${PR_NUMBER}.apk"
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          body=$(cat <<EOF
+          PR build ready.
+
+          - Version: \`0.0.0\` (versionCode \`${CODE}\`)
+          - Commit: \`${COMMIT}\`
+          - APK: [radminvpn-0.0.0-pr${PR_NUMBER}.apk](${apk_url})
+          - SHA-256: \`${sha}\`
+          - Signed with the release key, so it can update the installed release.
+          - Kept as GitHub pre-release tag \`pr-${PR_NUMBER}\`. The temporary workflow artifact is deleted after publishing.
+          - Workflow run: ${run_url}
+          EOF
+          )
+          gh pr comment "$PR_NUMBER" --body "$body"
+
+  cleanup:
+    needs: [build, publish]
+    if: always() && needs.build.outputs.artifact_id != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Delete temporary artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: |
+          gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}"

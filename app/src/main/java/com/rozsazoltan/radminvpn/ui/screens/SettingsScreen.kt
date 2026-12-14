@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,6 +43,11 @@ import com.rozsazoltan.radminvpn.R
 import com.rozsazoltan.radminvpn.engine.Protocol
 import com.rozsazoltan.radminvpn.model.AppSettings
 import com.rozsazoltan.radminvpn.ui.AppViewModel
+import com.rozsazoltan.radminvpn.update.ReleaseInfo
+import com.rozsazoltan.radminvpn.update.UpdateChannel
+import com.rozsazoltan.radminvpn.update.UpdateDecision
+import com.rozsazoltan.radminvpn.update.UpdateError
+import com.rozsazoltan.radminvpn.update.UpdateState
 import com.rozsazoltan.radminvpn.ui.theme.Muted
 import com.rozsazoltan.radminvpn.ui.theme.Red
 import com.rozsazoltan.radminvpn.ui.theme.Surface
@@ -54,6 +61,10 @@ fun SettingsScreen(vm: AppViewModel) {
     var confirmReset by remember { mutableStateOf(false) }
     var showNotices by remember { mutableStateOf(false) }
     var showLicense by remember { mutableStateOf(false) }
+    val update by vm.updateState.collectAsStateWithLifecycle()
+    var confirmPreview by remember { mutableStateOf(false) }
+    var prInput by remember { mutableStateOf("") }
+    val busy = update is UpdateState.Checking || update is UpdateState.Downloading || update is UpdateState.Verifying
     val nameValid = runCatching { Protocol.validateNodeName(name.trim()) }.isSuccess
 
     LazyColumn(
@@ -146,6 +157,70 @@ fun SettingsScreen(vm: AppViewModel) {
             }
         }
 
+        item { SectionTitle(stringResource(R.string.settings_updates)) }
+        item {
+            val channel = UpdateChannel.from(current.updateChannel)
+            Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (channel == UpdateChannel.STABLE) {
+                        Text(
+                            stringResource(R.string.update_channel_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Muted,
+                        )
+                        TextButton(enabled = !busy, onClick = { confirmPreview = true }) {
+                            Text(stringResource(R.string.update_preview_link), color = Muted)
+                        }
+                    } else {
+                        Text(
+                            stringResource(R.string.update_preview_active),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Muted,
+                        )
+                        TextButton(enabled = !busy, onClick = {
+                            vm.saveSettings(current.copy(updateChannel = UpdateChannel.STABLE.key))
+                            vm.resetUpdateState()
+                            prInput = ""
+                        }) {
+                            Text(stringResource(R.string.update_switch_stable), color = Muted)
+                        }
+                    }
+                    Button(
+                        enabled = !busy,
+                        onClick = { vm.checkForUpdates(current.updateChannel) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(if (update is UpdateState.Checking) R.string.update_checking else R.string.update_check))
+                    }
+                    UpdateStatus(update, onInstall = { release, pr -> vm.installUpdate(release, pr) })
+                    if (channel == UpdateChannel.PRERELEASE) {
+                        Text(stringResource(R.string.update_pr_title), style = MaterialTheme.typography.titleSmall)
+                        OutlinedTextField(
+                            value = prInput,
+                            onValueChange = { value ->
+                                prInput = value.filter(Char::isDigit).take(9)
+                                if ((update as? UpdateState.Failed)?.prNumber != null) vm.resetUpdateState()
+                            },
+                            label = { Text(stringResource(R.string.update_pr_hint)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedButton(
+                            enabled = !busy && (prInput.toIntOrNull() ?: 0) > 0,
+                            onClick = { prInput.toIntOrNull()?.takeIf { it > 0 }?.let(vm::installPr) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.update_pr_button)) }
+                        Text(
+                            stringResource(R.string.update_pr_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Muted,
+                        )
+                    }
+                }
+            }
+        }
+
         item { SectionTitle(stringResource(R.string.settings_about)) }
         item {
             val context = LocalContext.current
@@ -233,6 +308,26 @@ fun SettingsScreen(vm: AppViewModel) {
             onDismiss = { showLicense = false },
         )
     }
+
+    if (confirmPreview) {
+        AlertDialog(
+            onDismissRequest = { confirmPreview = false },
+            title = { Text(stringResource(R.string.update_preview_title)) },
+            text = { Text(stringResource(R.string.update_preview_desc)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.saveSettings(current.copy(updateChannel = UpdateChannel.PRERELEASE.key))
+                    vm.resetUpdateState()
+                    confirmPreview = false
+                }) { Text(stringResource(R.string.update_enable_previews)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmPreview = false }) {
+                    Text(stringResource(R.string.update_keep_stable))
+                }
+            },
+        )
+    }
 }
 
 private const val SOURCE_URL = "https://github.com/rozsazoltan/radminvpn-for-android"
@@ -300,4 +395,71 @@ private fun langLabel(code: String): String = when (code) {
     "vi" -> stringResource(R.string.lang_vi)
     "zh" -> stringResource(R.string.lang_zh)
     else -> stringResource(R.string.lang_system)
+}
+
+@Composable
+private fun UpdateStatus(state: UpdateState, onInstall: (ReleaseInfo, Int?) -> Unit) {
+    when (state) {
+        UpdateState.Idle, UpdateState.Checking -> Unit
+        is UpdateState.Checked -> when (state.decision) {
+            UpdateDecision.UP_TO_DATE -> Text(
+                stringResource(R.string.update_up_to_date),
+                style = MaterialTheme.typography.bodySmall,
+                color = Muted,
+            )
+            UpdateDecision.INSTALLED_NEWER -> Text(
+                stringResource(R.string.update_installed_newer, state.release.versionName),
+                style = MaterialTheme.typography.bodySmall,
+                color = Muted,
+            )
+            UpdateDecision.AVAILABLE -> {
+                Text(stringResource(R.string.update_available, state.release.versionName), style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = { onInstall(state.release, null) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.update_install))
+                }
+            }
+        }
+        is UpdateState.Downloading -> Text(
+            stringResource(R.string.update_downloading, state.label),
+            style = MaterialTheme.typography.bodySmall,
+            color = Muted,
+        )
+        is UpdateState.Verifying -> Text(
+            stringResource(R.string.update_verifying),
+            style = MaterialTheme.typography.bodySmall,
+            color = Muted,
+        )
+        is UpdateState.PermissionRequired -> {
+            Text(stringResource(R.string.update_permission_required), style = MaterialTheme.typography.bodySmall, color = Muted)
+            Button(onClick = { onInstall(state.release, state.prNumber) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.update_install))
+            }
+        }
+        is UpdateState.Ready -> Text(
+            stringResource(R.string.update_ready),
+            style = MaterialTheme.typography.bodySmall,
+            color = Muted,
+        )
+        is UpdateState.Failed -> Text(
+            updateErrorText(state),
+            style = MaterialTheme.typography.bodySmall,
+            color = Red,
+        )
+    }
+}
+
+@Composable
+private fun updateErrorText(state: UpdateState.Failed): String {
+    val prNumber = state.prNumber
+    if (state.error == UpdateError.NOT_FOUND && prNumber != null) {
+        return stringResource(R.string.update_pr_not_found, prNumber)
+    }
+    return when (state.error) {
+        UpdateError.NETWORK -> stringResource(R.string.update_error_network)
+        UpdateError.NOT_FOUND -> stringResource(R.string.update_error_not_found)
+        UpdateError.NO_APK -> stringResource(R.string.update_error_no_apk)
+        UpdateError.CHECKSUM -> stringResource(R.string.update_error_checksum)
+        UpdateError.DOWNLOAD -> stringResource(R.string.update_error_download)
+        UpdateError.INSTALL -> stringResource(R.string.update_error_install)
+    }
 }
