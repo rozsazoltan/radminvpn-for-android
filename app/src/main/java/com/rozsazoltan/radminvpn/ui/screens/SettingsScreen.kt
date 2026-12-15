@@ -9,21 +9,22 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -55,13 +56,14 @@ import com.rozsazoltan.radminvpn.update.UpdateState
 import com.rozsazoltan.radminvpn.ui.theme.Muted
 import com.rozsazoltan.radminvpn.ui.theme.Red
 import com.rozsazoltan.radminvpn.ui.theme.Surface
+import com.rozsazoltan.radminvpn.util.languageMatches
 
 @Composable
 fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     val current by vm.settings.collectAsStateWithLifecycle()
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
     var name by remember(current.nodeName) { mutableStateOf(current.nodeName) }
-    var langMenu by remember { mutableStateOf(false) }
+    var showLanguagePicker by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
     var showNotices by remember { mutableStateOf(false) }
     var showLicense by remember { mutableStateOf(false) }
@@ -115,15 +117,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
 
         item { SectionTitle(stringResource(R.string.settings_language)) }
         item {
-            OutlinedButton(onClick = { langMenu = true }) { Text(langLabel(current.language)) }
-            DropdownMenu(expanded = langMenu, onDismissRequest = { langMenu = false }) {
-                AppSettings.LANGUAGES.forEach { code ->
-                    DropdownMenuItem(text = { Text(langLabel(code)) }, onClick = {
-                        vm.saveSettings(current.copy(language = code))
-                        langMenu = false
-                    })
-                }
-            }
+            OutlinedButton(onClick = { showLanguagePicker = true }) { Text(langLabel(current.language)) }
         }
 
         item { SectionTitle(stringResource(R.string.settings_connection)) }
@@ -307,6 +301,17 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
         )
     }
 
+    if (showLanguagePicker) {
+        LanguagePickerDialog(
+            current = current.language,
+            onSelect = { code ->
+                vm.saveSettings(current.copy(language = code))
+                showLanguagePicker = false
+            },
+            onDismiss = { showLanguagePicker = false },
+        )
+    }
+
     if (showNotices) {
         val context = LocalContext.current
         val notice = remember { plainNotice(readAsset(context, "THIRD_PARTY_NOTICES.md")) }
@@ -408,6 +413,54 @@ private fun RangeRow(label: String, value: Int, range: IntRange, onChange: (Int)
 }
 
 @Composable
+private fun LanguagePickerDialog(current: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val options = AppSettings.LANGUAGES.map { it to langLabel(it) }
+    val filtered = options.filter { (code, native) -> languageMatches(code, native, query) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_language)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(R.string.language_search_hint)) },
+                    singleLine = true,
+                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
+                    if (filtered.isEmpty()) {
+                        Text(
+                            stringResource(R.string.language_no_results),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Muted,
+                            modifier = Modifier.padding(vertical = 12.dp),
+                        )
+                    } else {
+                        filtered.forEach { (code, label) ->
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .selectable(selected = code == current, onClick = { onSelect(code) })
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = code == current, onClick = null)
+                                Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 8.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+        },
+    )
+}
+
+@Composable
 private fun langLabel(code: String): String = when (code) {
     "en" -> stringResource(R.string.lang_en)
     "pt" -> stringResource(R.string.lang_pt)
@@ -415,6 +468,15 @@ private fun langLabel(code: String): String = when (code) {
     "vi" -> stringResource(R.string.lang_vi)
     "zh" -> stringResource(R.string.lang_zh)
     "hu" -> stringResource(R.string.lang_hu)
+    "ro" -> stringResource(R.string.lang_ro)
+    "pl" -> stringResource(R.string.lang_pl)
+    "de" -> stringResource(R.string.lang_de)
+    "sr" -> stringResource(R.string.lang_sr)
+    "es" -> stringResource(R.string.lang_es)
+    "fr" -> stringResource(R.string.lang_fr)
+    "it" -> stringResource(R.string.lang_it)
+    "ja" -> stringResource(R.string.lang_ja)
+    "ko" -> stringResource(R.string.lang_ko)
     else -> stringResource(R.string.lang_system)
 }
 
