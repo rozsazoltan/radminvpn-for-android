@@ -61,6 +61,8 @@
     <string name="settings_identity">Identitate privată a dispozitivului</string>
     <string name="settings_reset">Resetează identitatea…</string>
     <string name="settings_language">Limbă</string>
+    <string name="language_search_hint">Căutați limbi</string>
+    <string name="language_no_results">Nicio limbă potrivită</string>
     <string name="settings_saved">Setări salvate</string>
     <string name="preferences_save_failed">Nu am putut salva preferințele. Valorile anterioare au fost păstrate.</string>
     <string name="preferences_repaired">Unele preferințe salvate erau ilizibile și au fost resetate; originalele au fost păstrate pentru reparare.</string>
@@ -80,6 +82,14 @@
     <string name="lang_zh">简体中文</string>
     <string name="lang_hu">Magyar</string>
     <string name="lang_ro">Română</string>
+    <string name="lang_pl">Polski</string>
+    <string name="lang_de">Deutsch</string>
+    <string name="lang_sr">Српски</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_fr">Français</string>
+    <string name="lang_it">Italiano</string>
+    <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
 
     <string name="node_label">Dispozitiv: %1$s</string>
     <string name="interface_ready">Interfața VPN este pregătită (26.0.0.0/8 · MTU 1500)</string>

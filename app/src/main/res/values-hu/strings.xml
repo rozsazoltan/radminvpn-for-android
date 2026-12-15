@@ -60,6 +60,8 @@
     <string name="settings_identity">Privát eszközidentitás</string>
     <string name="settings_reset">Identitás visszaállítása…</string>
     <string name="settings_language">Nyelv</string>
+    <string name="language_search_hint">Nyelvek keresése</string>
+    <string name="language_no_results">Nincs találó nyelv</string>
     <string name="settings_saved">Beállítások elmentve</string>
     <string name="preferences_save_failed">Nem sikerült elmenteni a beállításokat. A korábbi értékek megmaradtak.</string>
     <string name="preferences_repaired">Néhány mentett beállítás olvashatatlan volt, ezért visszaállítottuk; az eredetieket javításra megőriztük.</string>
@@ -79,6 +81,14 @@
     <string name="lang_zh">简体中文</string>
     <string name="lang_hu">Magyar</string>
     <string name="lang_ro">Română</string>
+    <string name="lang_pl">Polski</string>
+    <string name="lang_de">Deutsch</string>
+    <string name="lang_sr">Српски</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_fr">Français</string>
+    <string name="lang_it">Italiano</string>
+    <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
 
     <string name="node_label">Eszköz: %1$s</string>
     <string name="interface_ready">VPN-interfész kész (26.0.0.0/8 · MTU 1500)</string>
