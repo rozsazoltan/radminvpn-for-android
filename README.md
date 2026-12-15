@@ -128,16 +128,21 @@ keep the PR's base `versionCode`; Android rejects installing a lower
 
 ## Languages
 
-The UI ships in ten languages. Each flag links to its Android string resources:
+The UI ships in fifteen languages. Each flag links to its Android string resources:
 
 - [🇬🇧 English](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values/strings.xml)
 - [🇩🇪 Deutsch](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-de/strings.xml)
+- [🇫🇷 Français](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-fr/strings.xml)
 - [🇭🇺 Magyar](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-hu/strings.xml)
+- [🇮🇹 Italiano](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-it/strings.xml)
+- [🇯🇵 日本語](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-ja/strings.xml)
+- [🇰🇷 한국어](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-ko/strings.xml)
 - [🇵🇱 Polski](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-pl/strings.xml)
 - [🇵🇹 Português](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-pt/strings.xml)
 - [🇷🇴 Română](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-ro/strings.xml)
 - [🇷🇺 Русский](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-ru/strings.xml)
 - [🇷🇸 Српски](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-sr/strings.xml)
+- [🇪🇸 Español](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-es/strings.xml)
 - [🇻🇳 Tiếng Việt](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-vi/strings.xml)
 - [🇨🇳 简体中文](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-zh-rCN/strings.xml)
 
