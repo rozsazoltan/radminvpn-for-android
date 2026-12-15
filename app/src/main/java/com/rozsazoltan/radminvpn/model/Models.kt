@@ -82,7 +82,7 @@ data class AppSettings(
     )
 
     companion object {
-        val LANGUAGES = listOf("system", "en", "de", "fr", "hu", "it", "ja", "pl", "pt", "ro", "ru", "sr", "es", "vi", "zh")
+        val LANGUAGES = listOf("system", "en", "de", "fr", "hu", "it", "ja", "ko", "pl", "pt", "ro", "ru", "sr", "es", "vi", "zh")
         val UPDATE_CHANNELS = listOf("stable", "prerelease")
     }
 }

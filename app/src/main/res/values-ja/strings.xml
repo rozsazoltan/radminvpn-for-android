@@ -84,6 +84,7 @@
     <string name="lang_fr">Français</string>
     <string name="lang_it">Italiano</string>
     <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
     <string name="node_label">デバイス: %1$s</string>
     <string name="interface_ready">VPN インターフェースの準備完了 (26.0.0.0/8 · MTU 1500)</string>
     <string name="interface_pending">VPN インターフェースを準備中…</string>
