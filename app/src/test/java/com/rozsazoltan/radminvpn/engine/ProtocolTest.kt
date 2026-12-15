@@ -100,6 +100,7 @@ class ProtocolTest {
         val reg = Protocol.Registration()
         assertNull(reg.receive(Tlv.u32(Protocol.SERVER_OP, 21)))
         assertNull(reg.receive(Tlv.u32(Protocol.SERVER_OP, 9)))
+        assertNull(reg.receive(Tlv.u32(Protocol.SERVER_OP, 18)))
         val nets = Tlv.tlv(0x1316, Tlv.u32(0x01000305, 0x1a000005) + Tlv.tlv(0x09000305, ByteArray(16) { 7 }))
         val assigned = reg.receive(Tlv.u32(Protocol.SERVER_OP, 38) + nets)!!
         assertEquals("26.0.0.5", Ip.format(assigned.vip))

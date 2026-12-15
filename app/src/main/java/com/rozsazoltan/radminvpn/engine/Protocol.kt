@@ -127,7 +127,7 @@ object Protocol {
         return Assignment(value.toInt(), address!!.value)
     }
 
-    /** Purpose-4 LoginComplete → optional Message → Networks with the VIP. */
+    /** Purpose-4 LoginComplete → optional notices (9, 18) → Networks with the VIP. */
     class Registration {
         private var loginComplete = false
         var assignment: Assignment? = null
@@ -144,7 +144,9 @@ object Protocol {
             } else if (op == 38L) {
                 assignment = ownAssignment(records)
             } else {
-                ensure(op == 9L) { "unexpected registration operation $op" }
+                // The coordinator may send a session notice (op 18) before the Networks
+                // snapshot when a reconnect replaces an attachment whose old path died.
+                ensure(op == 9L || op == 18L) { "unexpected registration operation $op" }
             }
             return assignment
         }

@@ -81,6 +81,7 @@ class EngineIntegrationTest {
             return
         }
         send(f, cc, Tlv.u32(Protocol.SERVER_OP, 21))
+        if (purpose == 4) send(f, cc, Tlv.u32(Protocol.SERVER_OP, 18))
         if (purpose == 3) {
             val body = concat(
                 Tlv.u64(0x020001e1, 4242), Tlv.u32(0x01000305, 0x1a000009), Tlv.text(0x03000304, "phone"),
