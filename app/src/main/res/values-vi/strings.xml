@@ -3,6 +3,7 @@
     <string name="app_name">RadminVPN for Android</string>
     <string name="nav_connect">Kết nối</string>
     <string name="nav_settings">Cài đặt</string>
+    <string name="back">Quay lại</string>
 
     <string name="status_connected">Bạn đã kết nối</string>
     <string name="status_connecting">Đang kết nối</string>

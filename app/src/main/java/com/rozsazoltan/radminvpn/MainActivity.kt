@@ -13,13 +13,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -27,17 +20,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.rozsazoltan.radminvpn.model.ConnectionPhase
 import com.rozsazoltan.radminvpn.navigation.Destination
@@ -93,23 +82,21 @@ class MainActivity : ComponentActivity() {
             Localized(settings.language) {
                 RadminVpnTheme {
                     val nav = rememberNavController()
-                    val backStack by nav.currentBackStackEntryAsState()
-                    val route = backStack?.destination?.route
-                    Scaffold(
-                        bottomBar = {
-                            NavigationBar {
-                                NavItem(Destination.Connect, R.string.nav_connect, route, nav)
-                                NavItem(Destination.Settings, R.string.nav_settings, route, nav)
-                            }
-                        },
-                    ) { inner ->
-                        NavHost(
-                            navController = nav,
-                            startDestination = Destination.Connect.route,
-                            modifier = Modifier.padding(inner),
-                        ) {
-                            composable(Destination.Connect.route) { ConnectScreen(vm, onConnect = ::requestConnect) }
-                            composable(Destination.Settings.route) { SettingsScreen(vm) }
+                    NavHost(
+                        navController = nav,
+                        startDestination = Destination.Connect.route,
+                    ) {
+                        composable(Destination.Connect.route) {
+                            ConnectScreen(
+                                vm,
+                                onConnect = ::requestConnect,
+                                onSettings = {
+                                    nav.navigate(Destination.Settings.route) { launchSingleTop = true }
+                                },
+                            )
+                        }
+                        composable(Destination.Settings.route) {
+                            SettingsScreen(vm, onBack = { nav.popBackStack() })
                         }
                     }
                 }
@@ -124,24 +111,6 @@ class MainActivity : ComponentActivity() {
             intent.removeExtra(EXTRA_CONNECT)
             pendingConnect = true
         }
-    }
-
-    private fun navigate(nav: NavController, dest: Destination) {
-        nav.navigate(dest.route) {
-            popUpTo(nav.graph.startDestinationId) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
-    }
-
-    @Composable
-    private fun RowScope.NavItem(dest: Destination, labelRes: Int, route: String?, nav: NavController) {
-        NavigationBarItem(
-            selected = route == dest.route,
-            onClick = { navigate(nav, dest) },
-            icon = { Icon(dest.icon, contentDescription = null) },
-            label = { Text(stringResource(labelRes)) },
-        )
     }
 
     companion object {

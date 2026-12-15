@@ -3,6 +3,7 @@
     <string name="app_name">RadminVPN for Android</string>
     <string name="nav_connect">Conectar</string>
     <string name="nav_settings">Configurações</string>
+    <string name="back">Voltar</string>
 
     <string name="status_connected">Você está conectado</string>
     <string name="status_connecting">Conectando</string>

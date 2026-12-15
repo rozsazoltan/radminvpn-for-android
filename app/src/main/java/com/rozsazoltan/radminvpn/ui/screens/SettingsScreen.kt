@@ -11,7 +11,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -53,7 +57,7 @@ import com.rozsazoltan.radminvpn.ui.theme.Red
 import com.rozsazoltan.radminvpn.ui.theme.Surface
 
 @Composable
-fun SettingsScreen(vm: AppViewModel) {
+fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     val current by vm.settings.collectAsStateWithLifecycle()
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
     var name by remember(current.nodeName) { mutableStateOf(current.nodeName) }
@@ -72,6 +76,18 @@ fun SettingsScreen(vm: AppViewModel) {
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                }
+                Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.titleLarge)
+            }
+        }
         item { SectionTitle(stringResource(R.string.settings_device_name), Modifier.padding(top = 16.dp)) }
         item {
             Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
