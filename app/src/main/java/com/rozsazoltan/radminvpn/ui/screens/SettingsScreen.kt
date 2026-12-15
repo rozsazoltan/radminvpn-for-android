@@ -416,6 +416,7 @@ private fun langLabel(code: String): String = when (code) {
     "zh" -> stringResource(R.string.lang_zh)
     "hu" -> stringResource(R.string.lang_hu)
     "ro" -> stringResource(R.string.lang_ro)
+    "pl" -> stringResource(R.string.lang_pl)
     else -> stringResource(R.string.lang_system)
 }
 
