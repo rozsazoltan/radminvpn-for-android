@@ -84,6 +84,7 @@
     <string name="lang_es">Español</string>
     <string name="lang_fr">Français</string>
     <string name="lang_it">Italiano</string>
+    <string name="lang_ja">日本語</string>
     <string name="node_label">Appareil : %1$s</string>
     <string name="interface_ready">Interface VPN prête (26.0.0.0/8 · MTU 1500)</string>
     <string name="interface_pending">Préparation de l\'interface VPN…</string>

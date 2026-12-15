@@ -86,6 +86,7 @@
     <string name="lang_es">Español</string>
     <string name="lang_fr">Français</string>
     <string name="lang_it">Italiano</string>
+    <string name="lang_ja">日本語</string>
 
     <string name="node_label">设备：%1$s</string>
     <string name="interface_ready">VPN 接口就绪（26.0.0.0/8 · MTU 1500）</string>
