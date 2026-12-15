@@ -84,6 +84,7 @@
     <string name="lang_de">Deutsch</string>
     <string name="lang_sr">Српски</string>
     <string name="lang_es">Español</string>
+    <string name="lang_fr">Français</string>
 
     <string name="node_label">Thiết bị: %1$s</string>
     <string name="interface_ready">Giao diện VPN sẵn sàng (26.0.0.0/8 · MTU 1500)</string>

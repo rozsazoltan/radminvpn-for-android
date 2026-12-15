@@ -87,6 +87,7 @@
     <string name="lang_de">Deutsch</string>
     <string name="lang_sr">Српски</string>
     <string name="lang_es">Español</string>
+    <string name="lang_fr">Français</string>
 
     <string name="node_label">Устройство: %1$s</string>
     <string name="interface_ready">Интерфейс VPN готов (26.0.0.0/8 · MTU 1500)</string>
