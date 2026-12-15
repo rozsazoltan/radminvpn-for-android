@@ -61,6 +61,8 @@
     <string name="settings_identity">Identitate privată a dispozitivului</string>
     <string name="settings_reset">Resetează identitatea…</string>
     <string name="settings_language">Limbă</string>
+    <string name="language_search_hint">Căutați limbi</string>
+    <string name="language_no_results">Nicio limbă potrivită</string>
     <string name="settings_saved">Setări salvate</string>
     <string name="preferences_save_failed">Nu am putut salva preferințele. Valorile anterioare au fost păstrate.</string>
     <string name="preferences_repaired">Unele preferințe salvate erau ilizibile și au fost resetate; originalele au fost păstrate pentru reparare.</string>

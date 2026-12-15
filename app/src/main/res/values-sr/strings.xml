@@ -61,6 +61,8 @@
     <string name="settings_identity">Приватни идентитет уређаја</string>
     <string name="settings_reset">Ресетуј идентитет…</string>
     <string name="settings_language">Језик</string>
+    <string name="language_search_hint">Претражи језике</string>
+    <string name="language_no_results">Нема одговарајућих језика</string>
     <string name="settings_saved">Подешавања сачувана</string>
     <string name="preferences_save_failed">Није могуће сачувати подешавања. Претходне вредности су задржане.</string>
     <string name="preferences_repaired">Нека сачувана подешавања су била нечитљива и ресетована су; оригинали су задржани за поправку.</string>

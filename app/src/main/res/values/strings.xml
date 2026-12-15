@@ -60,6 +60,8 @@
     <string name="settings_identity">Private device identity</string>
     <string name="settings_reset">Reset identity…</string>
     <string name="settings_language">Language</string>
+    <string name="language_search_hint">Search languages</string>
+    <string name="language_no_results">No matching languages</string>
     <string name="settings_saved">Settings saved</string>
     <string name="preferences_save_failed">Could not save preferences. Previous values were kept.</string>
     <string name="preferences_repaired">Some saved preferences were unreadable and were reset; the originals were kept for repair.</string>

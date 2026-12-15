@@ -59,6 +59,8 @@
     <string name="settings_identity">Danh tính riêng của thiết bị</string>
     <string name="settings_reset">Đặt lại danh tính…</string>
     <string name="settings_language">Ngôn ngữ</string>
+    <string name="language_search_hint">Tìm ngôn ngữ</string>
+    <string name="language_no_results">Không có ngôn ngữ phù hợp</string>
     <string name="settings_saved">Đã lưu cài đặt</string>
     <string name="preferences_save_failed">Không thể lưu tùy chọn. Giá trị trước đó được giữ nguyên.</string>
     <string name="preferences_repaired">Một số tùy chọn đã lưu không đọc được và đã được đặt lại; bản gốc được giữ để sửa.</string>

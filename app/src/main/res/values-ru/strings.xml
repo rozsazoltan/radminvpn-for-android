@@ -62,6 +62,8 @@
     <string name="settings_identity">Приватная идентичность устройства</string>
     <string name="settings_reset">Сбросить идентичность…</string>
     <string name="settings_language">Язык</string>
+    <string name="language_search_hint">Поиск языков</string>
+    <string name="language_no_results">Подходящие языки не найдены</string>
     <string name="settings_saved">Настройки сохранены</string>
     <string name="preferences_save_failed">Не удалось сохранить настройки. Предыдущие значения сохранены.</string>
     <string name="preferences_repaired">Некоторые сохранённые настройки были нечитаемы и сброшены; оригиналы сохранены для восстановления.</string>
