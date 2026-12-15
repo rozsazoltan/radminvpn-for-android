@@ -89,11 +89,16 @@ class PreferencesStore(context: Context) {
 
     fun saveSettings(value: AppSettings): Boolean = saveString(SETTINGS, Codecs.encodeSettings(value))
 
+    fun pinnedNetworks(): Set<String> = read(PINNED, emptySet(), Codecs::decodePinnedNetworks)
+
+    fun savePinnedNetworks(value: Set<String>): Boolean = saveString(PINNED, Codecs.encodePinnedNetworks(value))
+
     fun hasCorruptValues(): Boolean = prefs.all.keys.any { it.endsWith(".corrupt") }
 
     companion object {
         private const val TAG = "RadminVPN"
         private val LOCK = Any()
         private const val SETTINGS = "settings"
+        private const val PINNED = "pinned_networks"
     }
 }

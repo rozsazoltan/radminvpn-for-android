@@ -5,6 +5,7 @@ import com.rozsazoltan.radminvpn.engine.Ip
 import com.rozsazoltan.radminvpn.engine.hexToBytes
 import com.rozsazoltan.radminvpn.engine.toHex
 import com.rozsazoltan.radminvpn.model.AppSettings
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** JSON forms of persisted data. Passwords are never part of any codec. */
@@ -43,6 +44,18 @@ object Codecs {
         .put("start_on_boot", s.startOnBoot)
         .put("update_channel", s.updateChannel)
         .toString()
+
+    fun encodePinnedNetworks(ids: Set<String>): String = JSONArray(ids.sorted()).toString()
+
+    fun decodePinnedNetworks(text: String): Set<String> {
+        val array = JSONArray(text)
+        return buildSet {
+            for (i in 0 until array.length()) {
+                val id = array.optString(i)
+                if (id.isNotBlank()) add(id)
+            }
+        }
+    }
 
     fun decodeSettings(text: String): AppSettings {
         val o = JSONObject(text)

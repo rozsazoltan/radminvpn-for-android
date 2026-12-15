@@ -37,7 +37,7 @@
         <item quantity="other">%1$d membros</item>
     </plurals>
     <string name="confirm_leave_title">Sair de %1$s?</string>
-    <string name="confirm_leave_desc">Você pode entrar novamente depois.</string>
+    <string name="confirm_leave_desc">Sair desconecta este dispositivo da rede e dos seus membros. Pode ser necessário a senha da rede ou aprovação de um administrador para entrar novamente.</string>
     <string name="join_pending">%1$s: entrou, aguardando aprovação do administrador</string>
     <string name="join_done">%1$s: entrou</string>
     <string name="join_failed">%1$s: %2$s</string>
@@ -158,4 +158,10 @@
     <string name="ping_failed">Falha no ping.</string>
     <string name="shared_folders">Pastas compartilhadas</string>
     <string name="smb_unavailable">Nenhum aplicativo disponível pode abrir links SMB.</string>
+    <string name="network_actions">Ações da rede</string>
+    <string name="pin_network">Fixar no topo</string>
+    <string name="unpin_network">Desafixar</string>
+    <string name="view_log">Ver registro</string>
+    <string name="network_activity_title">Atividade recente: %1$s</string>
+    <string name="no_network_activity">Ainda não há atividade para esta rede.</string>
 </resources>

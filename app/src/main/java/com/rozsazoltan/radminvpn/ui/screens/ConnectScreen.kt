@@ -15,9 +15,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.verticalScroll
@@ -35,7 +41,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -73,9 +78,11 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit, onSettings: () -> Uni
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
     val status by vm.status.collectAsStateWithLifecycle()
     val activity by vm.activity.collectAsStateWithLifecycle()
+    val pinnedNetworks by vm.pinnedNetworks.collectAsStateWithLifecycle()
     var confirmLeave by remember { mutableStateOf<NetworkInfo?>(null) }
     var showJoin by remember { mutableStateOf(false) }
     var showActivity by remember { mutableStateOf(false) }
+    var logNetwork by remember { mutableStateOf<NetworkInfo?>(null) }
     val hasNetworks = snapshot.networks.isNotEmpty()
 
     LazyColumn(
@@ -89,8 +96,20 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit, onSettings: () -> Uni
                     contentDescription = null,
                     modifier = Modifier.align(Alignment.Center).size(64.dp),
                 )
-                IconButton(onClick = onSettings, modifier = Modifier.align(Alignment.TopEnd)) {
-                    Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.nav_settings))
+                Row(Modifier.align(Alignment.TopEnd)) {
+                    if (hasNetworks && !showJoin) {
+                        IconButton(onClick = { showJoin = true }) {
+                            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_network))
+                        }
+                    }
+                    if (activity.isNotEmpty()) {
+                        IconButton(onClick = { showActivity = true }) {
+                            Icon(Icons.Filled.History, contentDescription = stringResource(R.string.recent_activity))
+                        }
+                    }
+                    IconButton(onClick = onSettings) {
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.nav_settings))
+                    }
                 }
             }
         }
@@ -106,9 +125,11 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit, onSettings: () -> Uni
         item {
             NetworksCard(
                 networks = snapshot.networks,
+                pinnedNetworks = pinnedNetworks,
                 onLeave = { confirmLeave = it },
+                onTogglePin = { vm.togglePin(it) },
+                onViewLog = { logNetwork = it },
                 onPing = vm.repo::ping,
-                onAdd = if (hasNetworks && !showJoin) ({ showJoin = true }) else null,
             )
         }
         if (!hasNetworks || showJoin) {
@@ -121,13 +142,23 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit, onSettings: () -> Uni
                 )
             }
         }
-        if (activity.isNotEmpty()) {
-            item { ActivityCard { showActivity = true } }
-        }
     }
 
     if (showActivity) {
-        ActivityDialog(events = activity, onDismiss = { showActivity = false })
+        ActivityDialog(
+            events = activity,
+            title = stringResource(R.string.recent_activity),
+            onDismiss = { showActivity = false },
+        )
+    }
+
+    logNetwork?.let { net ->
+        ActivityDialog(
+            events = activity.filter { net.networkId in it.networkIds },
+            title = stringResource(R.string.network_activity_title, net.name),
+            emptyText = stringResource(R.string.no_network_activity),
+            onDismiss = { logNetwork = null },
+        )
     }
 
     confirmLeave?.let { net ->
@@ -151,9 +182,11 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit, onSettings: () -> Uni
 @Composable
 private fun NetworksCard(
     networks: List<NetworkInfo>,
+    pinnedNetworks: Set<String>,
     onLeave: (NetworkInfo) -> Unit,
+    onTogglePin: (String) -> Unit,
+    onViewLog: (NetworkInfo) -> Unit,
     onPing: suspend (Long) -> Double?,
-    onAdd: (() -> Unit)?,
 ) {
     Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -162,8 +195,12 @@ private fun NetworksCard(
                 Text(stringResource(R.string.no_networks_yet), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.no_networks_hint), style = MaterialTheme.typography.bodySmall, color = Muted)
             } else {
-                networks.sortedBy { it.name.lowercase() }.forEach { net ->
+                networks.sortedWith(
+                    compareBy<NetworkInfo> { it.networkId !in pinnedNetworks }.thenBy { it.name.lowercase() },
+                ).forEach { net ->
+                    val pinned = net.networkId in pinnedNetworks
                     var expanded by rememberSaveable(net.networkId) { mutableStateOf(false) }
+                    var menuOpen by remember(net.networkId) { mutableStateOf(false) }
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) network@{
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Row(
@@ -172,7 +209,20 @@ private fun NetworksCard(
                             ) {
                                 Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
                                 Column(Modifier.weight(1f)) {
-                                    Text(net.name, style = MaterialTheme.typography.bodyLarge)
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        if (pinned) {
+                                            Icon(
+                                                Icons.Filled.PushPin,
+                                                contentDescription = null,
+                                                tint = Muted,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        }
+                                        Text(net.name, style = MaterialTheme.typography.bodyLarge)
+                                    }
                                     Text(
                                         stringResource(roleLabel(net.ownRole)) + " · " +
                                             pluralStringResource(R.plurals.members_count, net.memberCount, net.memberCount),
@@ -181,7 +231,29 @@ private fun NetworksCard(
                                     )
                                 }
                             }
-                            TextButton(onClick = { onLeave(net) }) { Text(stringResource(R.string.leave_network)) }
+                            Box {
+                                IconButton(onClick = { menuOpen = true }) {
+                                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.network_actions))
+                                }
+                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(stringResource(if (pinned) R.string.unpin_network else R.string.pin_network))
+                                        },
+                                        onClick = { menuOpen = false; onTogglePin(net.networkId) },
+                                        leadingIcon = { Icon(Icons.Filled.PushPin, contentDescription = null) },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.view_log)) },
+                                        onClick = { menuOpen = false; onViewLog(net) },
+                                        leadingIcon = { Icon(Icons.Filled.History, contentDescription = null) },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.leave_network)) },
+                                        onClick = { menuOpen = false; onLeave(net) },
+                                    )
+                                }
+                            }
                         }
                         if (!expanded) return@network
                         Column(Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -220,11 +292,6 @@ private fun NetworksCard(
                                 }
                             }
                         }
-                    }
-                }
-                onAdd?.let {
-                    OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.add_network))
                     }
                 }
             }
@@ -349,24 +416,23 @@ private fun JoinNetworkCard(
 }
 
 @Composable
-private fun ActivityCard(onOpen: () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = Surface)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = onOpen) { Text(stringResource(R.string.recent_activity)) }
-        }
-    }
-}
-
-@Composable
-private fun ActivityDialog(events: List<ActivityEvent>, onDismiss: () -> Unit) {
+private fun ActivityDialog(
+    events: List<ActivityEvent>,
+    title: String,
+    onDismiss: () -> Unit,
+    emptyText: String? = null,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.recent_activity)) },
+        title = { Text(title) },
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                if (events.isEmpty() && emptyText != null) {
+                    Text(emptyText, style = MaterialTheme.typography.bodySmall, color = Muted)
+                }
                 events.forEach { event ->
                     Text(
                         event.text,

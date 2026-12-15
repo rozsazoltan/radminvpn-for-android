@@ -35,7 +35,7 @@
         <item quantity="other">%1$d 名成员</item>
     </plurals>
     <string name="confirm_leave_title">退出 %1$s？</string>
-    <string name="confirm_leave_desc">以后可以再次加入。</string>
+    <string name="confirm_leave_desc">退出后，此设备将断开与该网络及其成员的连接。再次加入可能需要网络密码或管理员批准。</string>
     <string name="join_pending">%1$s：已加入，等待管理员批准</string>
     <string name="join_done">%1$s：已加入</string>
     <string name="join_failed">%1$s：%2$s</string>
@@ -154,4 +154,10 @@
     <string name="ping_failed">Ping 失败。</string>
     <string name="shared_folders">共享文件夹</string>
     <string name="smb_unavailable">没有可打开 SMB 链接的应用。</string>
+    <string name="network_actions">网络操作</string>
+    <string name="pin_network">置顶</string>
+    <string name="unpin_network">取消置顶</string>
+    <string name="view_log">查看日志</string>
+    <string name="network_activity_title">最近活动：%1$s</string>
+    <string name="no_network_activity">此网络尚无活动记录。</string>
 </resources>

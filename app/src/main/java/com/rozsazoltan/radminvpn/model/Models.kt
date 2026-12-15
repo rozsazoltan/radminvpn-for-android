@@ -56,6 +56,7 @@ data class ActivityEvent(
     val id: Long,
     val text: String,
     val isError: Boolean = false,
+    val networkIds: Set<String> = emptySet(),
 )
 
 /** User-facing settings driven by the Connect and Settings screens. */
