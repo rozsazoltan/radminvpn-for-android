@@ -131,15 +131,15 @@ keep the PR's base `versionCode`; Android rejects installing a lower
 The UI ships in ten languages. Each flag links to its Android string resources:
 
 - [🇬🇧 English](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values/strings.xml)
+- [🇩🇪 Deutsch](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-de/strings.xml)
+- [🇭🇺 Magyar](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-hu/strings.xml)
+- [🇵🇱 Polski](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-pl/strings.xml)
 - [🇵🇹 Português](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-pt/strings.xml)
+- [🇷🇴 Română](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-ro/strings.xml)
 - [🇷🇺 Русский](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-ru/strings.xml)
+- [🇷🇸 Српски](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-sr/strings.xml)
 - [🇻🇳 Tiếng Việt](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-vi/strings.xml)
 - [🇨🇳 简体中文](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-zh-rCN/strings.xml)
-- [🇭🇺 Magyar](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-hu/strings.xml)
-- [🇷🇴 Română](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-ro/strings.xml)
-- [🇵🇱 Polski](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-pl/strings.xml)
-- [🇩🇪 Deutsch](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-de/strings.xml)
-- [🇷🇸 Српски](https://github.com/rozsazoltan/radminvpn-for-android/blob/master/app/src/main/res/values-sr/strings.xml)
 
 The selected language applies to screens, notifications and activity messages;
 the system option follows Android. All locale string files must keep identical

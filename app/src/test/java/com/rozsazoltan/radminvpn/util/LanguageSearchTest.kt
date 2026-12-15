@@ -1,5 +1,7 @@
 package com.rozsazoltan.radminvpn.util
 
+import com.rozsazoltan.radminvpn.model.AppSettings
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,6 +26,13 @@ class LanguageSearchTest {
         assertTrue(languageMatches("zh", "简体中文", "chinese"))
         assertTrue(languageMatches("sr", "Српски", "serbian"))
         assertTrue(languageMatches("sr", "Српски", "srpski"))
+    }
+
+    @Test fun languageOrderPutsEnglishAndGermanFirst() {
+        assertEquals(
+            listOf("system", "en", "de", "hu", "pl", "pt", "ro", "ru", "sr", "vi", "zh"),
+            AppSettings.LANGUAGES,
+        )
     }
 
     @Test fun acceptsMultipleTermsAndRejectsUnknownQueries() {
