@@ -1,0 +1,31 @@
+Categories:
+  - Internet
+License: AGPL-3.0-or-later
+AuthorName: Rózsa Zoltán
+WebSite: https://github.com/rozsazoltan/radminvpn-for-android
+SourceCode: https://github.com/rozsazoltan/radminvpn-for-android
+IssueTracker: https://github.com/rozsazoltan/radminvpn-for-android/issues
+Changelog: https://github.com/rozsazoltan/radminvpn-for-android/releases
+
+AutoName: RadminVPN for Android
+Summary: Unofficial Radmin VPN client
+Description: |
+  Connect an Android phone to a Radmin VPN network and reach peers through
+  the VPN address. The app is unofficial and not affiliated with Famatech.
+
+RepoType: git
+Repo: https://github.com/rozsazoltan/radminvpn-for-android.git
+
+Builds:
+  - versionName: '2026.12.8'
+    versionCode: 202612008
+    commit: v2026.12.8
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+UpdateCheckData: 'app/build.gradle.kts|versionCode\s*=\s*(\d+)||v([0-9.]+)'
+CurrentVersion: '2026.12.8'
+CurrentVersionCode: 202612008
