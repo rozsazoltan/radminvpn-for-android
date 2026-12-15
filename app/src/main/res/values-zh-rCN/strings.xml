@@ -79,6 +79,7 @@
     <string name="lang_hu">Magyar</string>
     <string name="lang_ro">Română</string>
     <string name="lang_pl">Polski</string>
+    <string name="lang_de">Deutsch</string>
 
     <string name="node_label">设备：%1$s</string>
     <string name="interface_ready">VPN 接口就绪（26.0.0.0/8 · MTU 1500）</string>

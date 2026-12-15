@@ -39,7 +39,7 @@ class LocalizationTest {
     @Test
     fun everyLocaleHasEveryKeyAndTheSamePlaceholders() {
         val english = loadStrings("values")
-        for (dir in listOf("values-pt", "values-ru", "values-vi", "values-zh-rCN", "values-hu", "values-ro", "values-pl")) {
+        for (dir in listOf("values-pt", "values-ru", "values-vi", "values-zh-rCN", "values-hu", "values-ro", "values-pl", "values-de")) {
             val other = loadStrings(dir)
             assertEquals("keys differ in $dir", english.keys, other.keys)
             for ((key, value) in english) {
@@ -52,7 +52,7 @@ class LocalizationTest {
     @Test
     fun everyLocaleHasEveryPluralWithTheSamePlaceholders() {
         val english = loadPlurals("values")
-        for (dir in listOf("values-pt", "values-ru", "values-vi", "values-zh-rCN", "values-hu", "values-ro", "values-pl")) {
+        for (dir in listOf("values-pt", "values-ru", "values-vi", "values-zh-rCN", "values-hu", "values-ro", "values-pl", "values-de")) {
             val other = loadPlurals(dir)
             assertEquals("plural keys differ in $dir", english.keys, other.keys)
             for ((key, items) in english) {

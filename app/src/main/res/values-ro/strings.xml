@@ -81,6 +81,7 @@
     <string name="lang_hu">Magyar</string>
     <string name="lang_ro">Română</string>
     <string name="lang_pl">Polski</string>
+    <string name="lang_de">Deutsch</string>
 
     <string name="node_label">Dispozitiv: %1$s</string>
     <string name="interface_ready">Interfața VPN este pregătită (26.0.0.0/8 · MTU 1500)</string>
