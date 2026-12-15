@@ -13,6 +13,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
@@ -81,22 +85,27 @@ class MainActivity : ComponentActivity() {
             }
             Localized(settings.language) {
                 RadminVpnTheme {
-                    val nav = rememberNavController()
-                    NavHost(
-                        navController = nav,
-                        startDestination = Destination.Connect.route,
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background,
                     ) {
-                        composable(Destination.Connect.route) {
-                            ConnectScreen(
-                                vm,
-                                onConnect = ::requestConnect,
-                                onSettings = {
-                                    nav.navigate(Destination.Settings.route) { launchSingleTop = true }
-                                },
-                            )
-                        }
-                        composable(Destination.Settings.route) {
-                            SettingsScreen(vm, onBack = { nav.popBackStack() })
+                        val nav = rememberNavController()
+                        NavHost(
+                            navController = nav,
+                            startDestination = Destination.Connect.route,
+                        ) {
+                            composable(Destination.Connect.route) {
+                                ConnectScreen(
+                                    vm,
+                                    onConnect = ::requestConnect,
+                                    onSettings = {
+                                        nav.navigate(Destination.Settings.route) { launchSingleTop = true }
+                                    },
+                                )
+                            }
+                            composable(Destination.Settings.route) {
+                                SettingsScreen(vm, onBack = { nav.popBackStack() })
+                            }
                         }
                     }
                 }
