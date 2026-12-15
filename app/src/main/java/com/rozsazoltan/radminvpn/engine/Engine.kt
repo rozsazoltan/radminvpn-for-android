@@ -1639,7 +1639,11 @@ class Engine(
 
     private fun sleepWhileRunning(ms: Long) {
         val until = now() + ms
-        while (running.get() && now() < until) Thread.sleep(minOf(200, until - now()).coerceAtLeast(1))
+        try {
+            while (running.get() && now() < until) Thread.sleep(minOf(200, until - now()).coerceAtLeast(1))
+        } catch (_: InterruptedException) {
+            // stop() interrupts this thread while it waits between reconnect attempts.
+        }
     }
 
     companion object {

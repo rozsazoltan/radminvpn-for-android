@@ -2,11 +2,14 @@ package com.rozsazoltan.radminvpn.engine
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 class EngineLifecycleTest {
     @Test fun terminalErrorIsPublishedOnlyAfterTheEngineStopsAcceptingWork() {
@@ -61,5 +64,39 @@ class EngineLifecycleTest {
         assertTrue(second.all { it == '\u0000' })
         assertEquals(1, responses.size)
         assertTrue(responses.single() is CommandResult.Failed)
+    }
+
+    @Test fun stoppingDuringReconnectDelayDoesNotEscapeAsUncaughtException() {
+        val reconnecting = CountDownLatch(1)
+        val store = object : IdentityStore {
+            override fun load(): Identity? = throw IOException("synthetic network loss")
+            override fun save(identity: Identity) = error("must not save")
+            override fun markRegistrationPending() = error("must not register")
+            override fun clear() = Unit
+        }
+        val engine = Engine(
+            EngineConfig(autoReconnect = true, reconnectAttempts = 3, reconnectBaseDelaySeconds = 1),
+            store,
+            object : EngineListener {
+                override fun onState(state: EngineState) {
+                    if (state.phase == EngineState.Phase.RECONNECTING) reconnecting.countDown()
+                }
+            },
+        )
+        val uncaught = AtomicReference<Throwable?>()
+        try {
+            engine.start()
+            assertTrue(reconnecting.await(5, TimeUnit.SECONDS))
+            val control = Engine::class.java.getDeclaredField("controlThread").apply { isAccessible = true }
+                .get(engine) as Thread
+            control.uncaughtExceptionHandler = Thread.UncaughtExceptionHandler { _, error -> uncaught.set(error) }
+            val deadline = System.currentTimeMillis() + 2_000
+            while (control.state != Thread.State.TIMED_WAITING && System.currentTimeMillis() < deadline) Thread.sleep(10)
+            engine.stop()
+            control.join(1_000)
+            assertNull("stopping during a reconnect delay must not crash the process", uncaught.get())
+        } finally {
+            engine.stop()
+        }
     }
 }
