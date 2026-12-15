@@ -61,6 +61,8 @@
     <string name="settings_identity">Identidade privada do dispositivo</string>
     <string name="settings_reset">Redefinir identidade…</string>
     <string name="settings_language">Idioma</string>
+    <string name="language_search_hint">Pesquisar idiomas</string>
+    <string name="language_no_results">Nenhum idioma correspondente</string>
     <string name="settings_saved">Configurações salvas</string>
     <string name="preferences_save_failed">Não foi possível salvar as preferências. Os valores anteriores foram mantidos.</string>
     <string name="preferences_repaired">Algumas preferências salvas estavam ilegíveis e foram redefinidas; os originais foram mantidos para reparo.</string>

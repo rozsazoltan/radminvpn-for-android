@@ -62,6 +62,8 @@
     <string name="settings_identity">Prywatna tożsamość urządzenia</string>
     <string name="settings_reset">Zresetuj tożsamość…</string>
     <string name="settings_language">Język</string>
+    <string name="language_search_hint">Szukaj języków</string>
+    <string name="language_no_results">Brak pasujących języków</string>
     <string name="settings_saved">Ustawienia zapisane</string>
     <string name="preferences_save_failed">Nie udało się zapisać preferencji. Zachowano poprzednie wartości.</string>
     <string name="preferences_repaired">Niektóre zapisane preferencje były nieczytelne i zostały zresetowane; oryginały zachowano do naprawy.</string>
