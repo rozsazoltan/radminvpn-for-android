@@ -162,4 +162,5 @@
     <string name="view_log">View log</string>
     <string name="network_activity_title">Recent activity: %1$s</string>
     <string name="no_network_activity">No activity for this network yet.</string>
+    <string name="no_recent_activity">No recent activity yet.</string>
 </resources>
