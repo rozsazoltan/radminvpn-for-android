@@ -17,6 +17,7 @@ private val searchAliases = mapOf(
     "sr" to "serbian srpski cyrillic",
     "es" to "spanish espanol castellano",
     "fr" to "french francais",
+    "it" to "italian italiano",
 )
 
 /** Matches a language by code, its localized native name and its English name. */
