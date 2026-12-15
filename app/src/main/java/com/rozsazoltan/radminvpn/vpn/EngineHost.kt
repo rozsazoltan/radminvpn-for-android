@@ -94,6 +94,8 @@ object EngineHost {
         val generation = ++engineGeneration
         val policy = WifiNetworkPolicy(context).also { networkPolicy = it }
         val e = Engine(config, identityStore(context), listenerFor(generation), protector, policy)
+        // A network switch restarts the engine while the TUN stays attached.
+        e.tunAttached = _interface.value.ready
         engine = e
         policy.start { if (engineGeneration == generation && engine === e) e.networkChanged() }
         e.start()
