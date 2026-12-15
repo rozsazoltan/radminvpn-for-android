@@ -2,6 +2,7 @@ package com.rozsazoltan.radminvpn.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +17,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.clickable
@@ -66,7 +69,7 @@ import com.rozsazoltan.radminvpn.util.validateNetworkName
 import com.rozsazoltan.radminvpn.util.validateNetworkPassword
 
 @Composable
-fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit) {
+fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit, onSettings: () -> Unit) {
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
     val status by vm.status.collectAsStateWithLifecycle()
     val activity by vm.activity.collectAsStateWithLifecycle()
@@ -80,12 +83,15 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.Center) {
+            Box(Modifier.fillMaxWidth().padding(top = 16.dp)) {
                 Image(
                     painter = painterResource(R.drawable.ic_launcher_logo),
                     contentDescription = null,
-                    modifier = Modifier.size(64.dp),
+                    modifier = Modifier.align(Alignment.Center).size(64.dp),
                 )
+                IconButton(onClick = onSettings, modifier = Modifier.align(Alignment.TopEnd)) {
+                    Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.nav_settings))
+                }
             }
         }
         item {

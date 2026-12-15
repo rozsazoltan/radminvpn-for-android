@@ -3,6 +3,7 @@
     <string name="app_name">RadminVPN for Android</string>
     <string name="nav_connect">Подключение</string>
     <string name="nav_settings">Настройки</string>
+    <string name="back">Назад</string>
 
     <string name="status_connected">Вы подключены</string>
     <string name="status_connecting">Подключение</string>
