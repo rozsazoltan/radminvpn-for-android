@@ -33,11 +33,13 @@ class LanguageSearchTest {
         assertTrue(languageMatches("fr", "Français", "francais"))
         assertTrue(languageMatches("it", "Italiano", "italian"))
         assertTrue(languageMatches("it", "Italiano", "italiano"))
+        assertTrue(languageMatches("ja", "日本語", "japanese"))
+        assertTrue(languageMatches("ja", "日本語", "nihongo"))
     }
 
     @Test fun languageOrderPutsEnglishAndGermanFirst() {
         assertEquals(
-            listOf("system", "en", "de", "fr", "hu", "it", "pl", "pt", "ro", "ru", "sr", "es", "vi", "zh"),
+            listOf("system", "en", "de", "fr", "hu", "it", "ja", "pl", "pt", "ro", "ru", "sr", "es", "vi", "zh"),
             AppSettings.LANGUAGES,
         )
     }
