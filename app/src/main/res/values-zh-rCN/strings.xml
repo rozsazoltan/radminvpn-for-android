@@ -59,6 +59,8 @@
     <string name="settings_identity">设备私有身份</string>
     <string name="settings_reset">重置身份…</string>
     <string name="settings_language">语言</string>
+    <string name="language_search_hint">搜索语言</string>
+    <string name="language_no_results">没有匹配的语言</string>
     <string name="settings_saved">设置已保存</string>
     <string name="preferences_save_failed">无法保存偏好设置，已保留之前的值。</string>
     <string name="preferences_repaired">部分已保存的偏好设置无法读取并已重置；原始内容已保留以便修复。</string>
@@ -76,6 +78,16 @@
     <string name="lang_ru">Русский</string>
     <string name="lang_vi">Tiếng Việt</string>
     <string name="lang_zh">简体中文</string>
+    <string name="lang_hu">Magyar</string>
+    <string name="lang_ro">Română</string>
+    <string name="lang_pl">Polski</string>
+    <string name="lang_de">Deutsch</string>
+    <string name="lang_sr">Српски</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_fr">Français</string>
+    <string name="lang_it">Italiano</string>
+    <string name="lang_ja">日本語</string>
+    <string name="lang_ko">한국어</string>
 
     <string name="node_label">设备：%1$s</string>
     <string name="interface_ready">VPN 接口就绪（26.0.0.0/8 · MTU 1500）</string>
