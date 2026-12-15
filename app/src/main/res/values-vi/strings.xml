@@ -160,4 +160,5 @@
     <string name="view_log">Xem nhật ký</string>
     <string name="network_activity_title">Hoạt động gần đây: %1$s</string>
     <string name="no_network_activity">Chưa có hoạt động nào cho mạng này.</string>
+    <string name="no_recent_activity">Chưa có hoạt động gần đây.</string>
 </resources>

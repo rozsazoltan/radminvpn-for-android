@@ -160,4 +160,5 @@
     <string name="view_log">查看日志</string>
     <string name="network_activity_title">最近活动：%1$s</string>
     <string name="no_network_activity">此网络尚无活动记录。</string>
+    <string name="no_recent_activity">暂无最近活动。</string>
 </resources>

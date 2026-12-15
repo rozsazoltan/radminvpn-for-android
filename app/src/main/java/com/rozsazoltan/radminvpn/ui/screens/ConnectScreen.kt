@@ -99,14 +99,12 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit, onSettings: () -> Uni
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                        if (activity.isNotEmpty()) {
-                            IconButton(onClick = { showActivity = true }) {
-                                Icon(
-                                    Icons.Filled.History,
-                                    contentDescription = stringResource(R.string.recent_activity),
-                                    tint = MaterialTheme.colorScheme.onBackground,
-                                )
-                            }
+                        IconButton(onClick = { showActivity = true }) {
+                            Icon(
+                                Icons.Filled.History,
+                                contentDescription = stringResource(R.string.recent_activity),
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
                         }
                     }
                     Image(
@@ -171,6 +169,7 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit, onSettings: () -> Uni
         ActivityDialog(
             events = activity,
             title = stringResource(R.string.recent_activity),
+            emptyText = stringResource(R.string.no_recent_activity),
             onDismiss = { showActivity = false },
         )
     }
@@ -442,26 +441,27 @@ private fun JoinNetworkCard(
 private fun ActivityDialog(
     events: List<ActivityEvent>,
     title: String,
+    emptyText: String,
     onDismiss: () -> Unit,
-    emptyText: String? = null,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             Column(
-                modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (events.isEmpty() && emptyText != null) {
+                if (events.isEmpty()) {
                     Text(emptyText, style = MaterialTheme.typography.bodySmall, color = Muted)
-                }
-                events.forEach { event ->
-                    Text(
-                        event.text,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (event.isError) Red else Muted,
-                    )
+                } else {
+                    events.forEach { event ->
+                        Text(
+                            event.text,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (event.isError) Red else Muted,
+                        )
+                    }
                 }
             }
         },

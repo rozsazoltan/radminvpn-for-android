@@ -166,4 +166,5 @@
     <string name="view_log">Просмотр журнала</string>
     <string name="network_activity_title">Последние события: %1$s</string>
     <string name="no_network_activity">Для этой сети пока нет событий.</string>
+    <string name="no_recent_activity">Последних событий пока нет.</string>
 </resources>
