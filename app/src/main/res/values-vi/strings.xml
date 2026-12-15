@@ -35,7 +35,7 @@
         <item quantity="other">%1$d thành viên</item>
     </plurals>
     <string name="confirm_leave_title">Rời %1$s?</string>
-    <string name="confirm_leave_desc">Bạn có thể tham gia lại sau.</string>
+    <string name="confirm_leave_desc">Rời mạng sẽ ngắt kết nối thiết bị này khỏi mạng và các thành viên. Bạn có thể cần mật khẩu mạng hoặc sự chấp thuận của quản trị viên để tham gia lại.</string>
     <string name="join_pending">%1$s: đã tham gia, đang chờ quản trị viên phê duyệt</string>
     <string name="join_done">%1$s: đã tham gia</string>
     <string name="join_failed">%1$s: %2$s</string>
@@ -154,4 +154,10 @@
     <string name="ping_failed">Ping không thành công.</string>
     <string name="shared_folders">Thư mục dùng chung</string>
     <string name="smb_unavailable">Không có ứng dụng nào có thể mở liên kết SMB.</string>
+    <string name="network_actions">Hành động của mạng</string>
+    <string name="pin_network">Ghim lên đầu</string>
+    <string name="unpin_network">Bỏ ghim</string>
+    <string name="view_log">Xem nhật ký</string>
+    <string name="network_activity_title">Hoạt động gần đây: %1$s</string>
+    <string name="no_network_activity">Chưa có hoạt động nào cho mạng này.</string>
 </resources>

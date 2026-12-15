@@ -21,6 +21,7 @@ class AppViewModel(val repo: VpnRepository, private val updater: UpdateManager) 
     val status = repo.status
     val activity = repo.activity
     val settings = repo.settings
+    val pinnedNetworks = repo.pinnedNetworks
     val updateState = updater.state
 
     fun connect() = viewModelScope.launch { repo.connect() }
@@ -28,6 +29,7 @@ class AppViewModel(val repo: VpnRepository, private val updater: UpdateManager) 
     fun retryInterface() = viewModelScope.launch { repo.retryInterface() }
     fun join(name: String, password: CharArray?) = viewModelScope.launch { repo.join(name, password) }
     fun leaveNetwork(id: String) = viewModelScope.launch { repo.leaveNetwork(id) }
+    fun togglePin(id: String) = viewModelScope.launch { repo.togglePinnedNetwork(id) }
     fun saveSettings(s: AppSettings) = viewModelScope.launch { repo.saveSettings(s) }
     fun resetIdentity() = viewModelScope.launch { repo.resetIdentity() }
 

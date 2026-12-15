@@ -38,7 +38,7 @@
         <item quantity="other">%1$d участника</item>
     </plurals>
     <string name="confirm_leave_title">Покинуть %1$s?</string>
-    <string name="confirm_leave_desc">Вы сможете войти снова позже.</string>
+    <string name="confirm_leave_desc">Выход отключает это устройство от сети и её участников. Для повторного входа может понадобиться пароль сети или одобрение администратора.</string>
     <string name="join_pending">%1$s: вход выполнен, ожидается одобрение администратора</string>
     <string name="join_done">%1$s: вход выполнен</string>
     <string name="join_failed">%1$s: %2$s</string>
@@ -160,4 +160,10 @@
     <string name="ping_failed">Не удалось выполнить пинг.</string>
     <string name="shared_folders">Общие папки</string>
     <string name="smb_unavailable">Нет доступного приложения для открытия ссылок SMB.</string>
+    <string name="network_actions">Действия сети</string>
+    <string name="pin_network">Закрепить сверху</string>
+    <string name="unpin_network">Открепить</string>
+    <string name="view_log">Просмотр журнала</string>
+    <string name="network_activity_title">Последние события: %1$s</string>
+    <string name="no_network_activity">Для этой сети пока нет событий.</string>
 </resources>

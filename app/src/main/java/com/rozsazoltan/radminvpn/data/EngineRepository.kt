@@ -53,6 +53,9 @@ class EngineRepository(
     private val _settings = MutableStateFlow(prefs.settings())
     override val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
+    private val _pinnedNetworks = MutableStateFlow(prefs.pinnedNetworks())
+    override val pinnedNetworks: StateFlow<Set<String>> = _pinnedNetworks.asStateFlow()
+
     private val _activity = MutableStateFlow<List<ActivityEvent>>(emptyList())
     override val activity: StateFlow<List<ActivityEvent>> = _activity.asStateFlow()
 
@@ -68,7 +71,7 @@ class EngineRepository(
 
     init {
         scope.launch {
-            EngineHost.events.collect { push(localize(it.event), it.event.error) }
+            EngineHost.events.collect { push(localize(it.event), it.event.error, eventNetworks(it.event)) }
         }
         if (prefs.hasCorruptValues()) push(text(R.string.preferences_repaired), true)
     }
@@ -95,8 +98,20 @@ class EngineRepository(
         is EngineEvent.PeerIssue -> text(R.string.event_peer_error, event.name, event.detail)
     }
 
-    private fun push(text: String, isError: Boolean = false) {
-        _activity.update { (listOf(ActivityEvent(ids.getAndIncrement(), text, isError)) + it).take(40) }
+    private fun eventNetworks(event: EngineEvent): Set<String> = when (event) {
+        is EngineEvent.PeerConnected -> peerNetworks(event.name)
+        is EngineEvent.PeerIssue -> peerNetworks(event.name)
+        else -> emptySet()
+    }
+
+    private fun peerNetworks(name: String): Set<String> = EngineHost.state.value.peers
+        .filter { it.name == name }
+        .flatMapTo(HashSet()) { it.networkIds }
+
+    private fun push(text: String, isError: Boolean = false, networkIds: Set<String> = emptySet()) {
+        _activity.update {
+            (listOf(ActivityEvent(ids.getAndIncrement(), text, isError, networkIds)) + it).take(40)
+        }
     }
 
     private fun engine(): Engine? = EngineHost.engine?.takeIf { it.isRunning }
@@ -135,12 +150,16 @@ class EngineRepository(
     private fun reportJoin(name: String, result: CommandResult) {
         when (result) {
             is CommandResult.Network -> when (val o = result.outcome) {
-                is NetworkOperation.Outcome.Joined -> if (o.pendingApproval) {
-                    push(text(R.string.join_pending, name))
-                } else {
-                    push(text(R.string.join_done, name))
+                is NetworkOperation.Outcome.Joined -> {
+                    val networkIds = setOf(o.network.networkId)
+                    if (o.pendingApproval) {
+                        push(text(R.string.join_pending, name), networkIds = networkIds)
+                    } else {
+                        push(text(R.string.join_done, name), networkIds = networkIds)
+                    }
                 }
-                is NetworkOperation.Outcome.Created -> push(text(R.string.join_done, name))
+                is NetworkOperation.Outcome.Created ->
+                    push(text(R.string.join_done, name), networkIds = setOf(o.network.networkId))
                 is NetworkOperation.Outcome.Removed -> Unit
             }
             is CommandResult.Failed -> push(text(R.string.join_failed, name, result.message), true)
@@ -154,9 +173,18 @@ class EngineRepository(
     override suspend fun leaveNetwork(networkId: String) {
         val name = EngineHost.state.value.networks.firstOrNull { it.networkId == networkId }?.name ?: networkId
         when (val r = await { e, done -> e.leave(networkId, done) }) {
-            is CommandResult.Failed -> push(text(R.string.leave_failed, name, r.message), true)
-            else -> push(text(R.string.leave_done, name))
+            is CommandResult.Failed -> push(text(R.string.leave_failed, name, r.message), true, setOf(networkId))
+            else -> push(text(R.string.leave_done, name), networkIds = setOf(networkId))
         }
+    }
+
+    override suspend fun togglePinnedNetwork(networkId: String) {
+        val saved = preferenceWrites.update(
+            _pinnedNetworks,
+            prefs::savePinnedNetworks,
+            { current -> if (networkId in current) current - networkId else current + networkId },
+        ) != null
+        if (!saved) push(text(R.string.preferences_save_failed), true)
     }
 
     override suspend fun saveSettings(next: AppSettings) {

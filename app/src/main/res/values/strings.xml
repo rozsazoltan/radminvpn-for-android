@@ -36,7 +36,7 @@
         <item quantity="other">%1$d members</item>
     </plurals>
     <string name="confirm_leave_title">Leave %1$s?</string>
-    <string name="confirm_leave_desc">You can join it again later.</string>
+    <string name="confirm_leave_desc">Leaving disconnects this device from the network and its members. You may need the network password or administrator approval to join again.</string>
     <string name="join_pending">%1$s: joined, awaiting administrator approval</string>
     <string name="join_done">%1$s: joined</string>
     <string name="join_failed">%1$s: %2$s</string>
@@ -156,4 +156,10 @@
     <string name="ping_failed">Ping failed.</string>
     <string name="shared_folders">Shared folders</string>
     <string name="smb_unavailable">No available app can open SMB links.</string>
+    <string name="network_actions">Network actions</string>
+    <string name="pin_network">Pin to top</string>
+    <string name="unpin_network">Unpin</string>
+    <string name="view_log">View log</string>
+    <string name="network_activity_title">Recent activity: %1$s</string>
+    <string name="no_network_activity">No activity for this network yet.</string>
 </resources>
