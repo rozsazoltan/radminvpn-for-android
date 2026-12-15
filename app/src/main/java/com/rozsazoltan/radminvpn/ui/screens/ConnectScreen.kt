@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,6 +43,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -85,61 +87,82 @@ fun ConnectScreen(vm: AppViewModel, onConnect: () -> Unit, onSettings: () -> Uni
     var logNetwork by remember { mutableStateOf<NetworkInfo?>(null) }
     val hasNetworks = snapshot.networks.isNotEmpty()
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Box(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-                Image(
-                    painter = painterResource(R.drawable.ic_launcher_logo),
-                    contentDescription = null,
-                    modifier = Modifier.align(Alignment.Center).size(64.dp),
-                )
-                Row(Modifier.align(Alignment.TopEnd)) {
-                    if (hasNetworks && !showJoin) {
-                        IconButton(onClick = { showJoin = true }) {
-                            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_network))
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(bottom = if (hasNetworks && !showJoin) 96.dp else 0.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        if (activity.isNotEmpty()) {
+                            IconButton(onClick = { showActivity = true }) {
+                                Icon(
+                                    Icons.Filled.History,
+                                    contentDescription = stringResource(R.string.recent_activity),
+                                    tint = MaterialTheme.colorScheme.onBackground,
+                                )
+                            }
                         }
                     }
-                    if (activity.isNotEmpty()) {
-                        IconButton(onClick = { showActivity = true }) {
-                            Icon(Icons.Filled.History, contentDescription = stringResource(R.string.recent_activity))
+                    Image(
+                        painter = painterResource(R.drawable.ic_launcher_logo),
+                        contentDescription = null,
+                        modifier = Modifier.size(64.dp),
+                    )
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                        IconButton(onClick = onSettings) {
+                            Icon(
+                                Icons.Filled.Settings,
+                                contentDescription = stringResource(R.string.nav_settings),
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
                         }
-                    }
-                    IconButton(onClick = onSettings) {
-                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.nav_settings))
                     }
                 }
             }
-        }
-        item {
-            ConnectionCard(
-                status = status,
-                snapshot = snapshot,
-                onConnect = onConnect,
-                onDisconnect = { vm.disconnect() },
-                onRetryInterface = { vm.retryInterface() },
-            )
-        }
-        item {
-            NetworksCard(
-                networks = snapshot.networks,
-                pinnedNetworks = pinnedNetworks,
-                onLeave = { confirmLeave = it },
-                onTogglePin = { vm.togglePin(it) },
-                onViewLog = { logNetwork = it },
-                onPing = vm.repo::ping,
-            )
-        }
-        if (!hasNetworks || showJoin) {
             item {
-                JoinNetworkCard(
-                    enabled = status.connected,
-                    onJoin = vm::join,
-                    onCancel = if (hasNetworks) ({ showJoin = false }) else null,
-                    onDone = { showJoin = false },
+                ConnectionCard(
+                    status = status,
+                    snapshot = snapshot,
+                    onConnect = onConnect,
+                    onDisconnect = { vm.disconnect() },
+                    onRetryInterface = { vm.retryInterface() },
                 )
+            }
+            item {
+                NetworksCard(
+                    networks = snapshot.networks,
+                    pinnedNetworks = pinnedNetworks,
+                    onLeave = { confirmLeave = it },
+                    onTogglePin = { vm.togglePin(it) },
+                    onViewLog = { logNetwork = it },
+                    onPing = vm.repo::ping,
+                )
+            }
+            if (!hasNetworks || showJoin) {
+                item {
+                    JoinNetworkCard(
+                        enabled = status.connected,
+                        onJoin = vm::join,
+                        onCancel = if (hasNetworks) ({ showJoin = false }) else null,
+                        onDone = { showJoin = false },
+                    )
+                }
+            }
+        }
+        if (hasNetworks && !showJoin) {
+            SmallFloatingActionButton(
+                onClick = { showJoin = true },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_network))
             }
         }
     }

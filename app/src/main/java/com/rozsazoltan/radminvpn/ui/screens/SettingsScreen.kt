@@ -83,7 +83,11 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.back),
+                        tint = MaterialTheme.colorScheme.onBackground,
+                    )
                 }
                 Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.titleLarge)
             }
