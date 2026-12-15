@@ -39,6 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
@@ -53,6 +54,7 @@ import java.io.FileOutputStream
 import java.net.DatagramSocket
 import java.net.Socket
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Foreground VPN service: owns the engine lifecycle and the L3 TUN.
@@ -94,6 +96,14 @@ class RadminVpnService : VpnService() {
         }
     }
     private val protectWarned = AtomicBoolean(false)
+    private val networkLock = Any()
+    private val trackedNetworks = HashMap<Network, Int>()
+    private val networkSelection = NetworkSelection<Network>()
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private var networkMonitorActive = false
+    @Volatile private var networkReconnectJob: Job? = null
+    private val networkChangeGeneration = AtomicLong()
+    @Volatile private var disconnected = false
 
     private fun strings(): Context = localizedContext(this, PreferencesStore(this).settings().language)
 
@@ -114,6 +124,7 @@ class RadminVpnService : VpnService() {
                 return START_STICKY
             }
             ACTION_RECONNECT -> {
+                disconnected = false
                 reconnect()
                 return START_STICKY
             }
@@ -121,7 +132,10 @@ class RadminVpnService : VpnService() {
                 EngineHost.updateConfig { debugEndpoint(this, engineConfig(PreferencesStore(this).settings())) }
                 return START_STICKY
             }
-            else -> connect(fromBoot = intent?.getBooleanExtra(EXTRA_FROM_BOOT, false) == true)
+            else -> {
+                disconnected = false
+                connect(fromBoot = intent?.getBooleanExtra(EXTRA_FROM_BOOT, false) == true)
+            }
         }
         return START_STICKY
     }
@@ -157,6 +171,7 @@ class RadminVpnService : VpnService() {
 
     private fun startEngineAndWatcher() {
         EngineHost.start(this, { debugEndpoint(this, engineConfig(PreferencesStore(this).settings())) }, protector)
+        startNetworkMonitor()
         if (watcher?.isActive != true) {
             watcher = scope.launch {
                 EngineHost.state
@@ -195,12 +210,113 @@ class RadminVpnService : VpnService() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun hasInternet(): Boolean {
         val cm = getSystemService(ConnectivityManager::class.java) ?: return false
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+        val networks = runCatching { cm.allNetworks }.getOrNull() ?: return false
+        return networks.any { network ->
+            val caps = cm.getNetworkCapabilities(network) ?: return@any false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+        }
+    }
+
+    private fun networkScore(caps: NetworkCapabilities): Int? {
+        if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ||
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+        ) return null
+        var score = if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) 2 else 0
+        if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) score += 1
+        return score
+    }
+
+    private fun startNetworkMonitor() {
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return
+        synchronized(networkLock) {
+            if (networkCallback != null) return
+            val initial = HashMap<Network, Int>()
+            @Suppress("DEPRECATION")
+            for (network in cm.allNetworks) {
+                val score = cm.getNetworkCapabilities(network)?.let(::networkScore) ?: continue
+                initial[network] = score
+            }
+            trackedNetworks.clear()
+            trackedNetworks.putAll(initial)
+            networkSelection.replace(initial)
+            val callback = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    val caps = cm.getNetworkCapabilities(network) ?: return
+                    updateTrackedNetwork(network, caps)
+                }
+
+                override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                    updateTrackedNetwork(network, capabilities)
+                }
+
+                override fun onLost(network: Network) {
+                    val changed = synchronized(networkLock) {
+                        if (!networkMonitorActive) return
+                        if (trackedNetworks.remove(network) == null) return
+                        networkSelection.replace(trackedNetworks)
+                    }
+                    if (changed) onUnderlyingNetworkChanged()
+                }
+            }
+            val request = NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                .build()
+            networkMonitorActive = true
+            if (runCatching { cm.registerNetworkCallback(request, callback) }.isSuccess) {
+                networkCallback = callback
+            } else {
+                networkMonitorActive = false
+            }
+        }
+    }
+
+    private fun updateTrackedNetwork(network: Network, capabilities: NetworkCapabilities) {
+        val changed = synchronized(networkLock) {
+            if (!networkMonitorActive) return
+            val score = networkScore(capabilities)
+            val previous = trackedNetworks[network]
+            if (score == null) {
+                if (previous == null) return
+                trackedNetworks.remove(network)
+            } else {
+                if (previous == score) return
+                trackedNetworks[network] = score
+            }
+            networkSelection.replace(trackedNetworks)
+        }
+        if (changed) onUnderlyingNetworkChanged()
+    }
+
+    private fun stopNetworkMonitor() {
+        val cm = getSystemService(ConnectivityManager::class.java)
+        val callback = synchronized(networkLock) {
+            networkMonitorActive = false
+            trackedNetworks.clear()
+            networkSelection.replace(emptyMap())
+            networkCallback.also { networkCallback = null }
+        }
+        if (callback != null) runCatching { cm?.unregisterNetworkCallback(callback) }
+    }
+
+    private fun onUnderlyingNetworkChanged() {
+        if (disconnected || EngineHost.engine == null) return
+        val generation = networkChangeGeneration.incrementAndGet()
+        networkReconnectJob?.cancel()
+        networkReconnectJob = scope.launch {
+            // Give a Wi-Fi/mobile handover a moment to settle; rapid callback
+            // bursts coalesce into one engine restart.
+            delay(NETWORK_SWITCH_SETTLE_MS)
+            if (!hasInternet()) awaitNetworkReady(NETWORK_WAIT_MS)
+            while (reconnectInFlight.get() && isActive) delay(100)
+            if (!isActive || networkChangeGeneration.get() != generation) return@launch
+            if (disconnected || EngineHost.engine == null) return@launch
+            reconnect(keepInterface = true, force = true, networkTriggered = true)
+        }
     }
 
     /** Suspends until an internet-capable non-VPN network exists or the timeout elapses. */
@@ -234,6 +350,10 @@ class RadminVpnService : VpnService() {
     }
 
     private fun disconnect() {
+        disconnected = true
+        networkChangeGeneration.incrementAndGet()
+        networkReconnectJob?.cancel()
+        networkReconnectJob = null
         bootWait?.cancel()
         bootWait = null
         scope.launch {
@@ -250,10 +370,10 @@ class RadminVpnService : VpnService() {
      * the service so the watcher cannot stop it between the old engine's
      * STOPPED and the new engine's start.
      */
-    private fun reconnect() {
+    private fun reconnect(keepInterface: Boolean = false, force: Boolean = false, networkTriggered: Boolean = false) {
         val state = EngineHost.state.value
         val running = EngineHost.engine?.isRunning == true && state.phase != EngineState.Phase.ERROR
-        if (running && state.phase in setOf(
+        if (!force && running && state.phase in setOf(
                 EngineState.Phase.PROVISIONING,
                 EngineState.Phase.CONNECTING,
                 EngineState.Phase.RECONNECTING,
@@ -265,9 +385,11 @@ class RadminVpnService : VpnService() {
         scope.launch {
             try {
                 lifecycle.withLock {
+                    if (networkTriggered && (disconnected || EngineHost.engine == null)) return@withLock
                     if (EngineHost.engine?.isRunning == true) EngineHost.stop()
-                    // The new engine starts detached; ONLINE re-establishes the TUN for it.
-                    closeTun()
+                    // Rename clears the interface; a network switch keeps it attached
+                    // so the VPN interface does not flap while only the engine restarts.
+                    if (!keepInterface) closeTun()
                     connect()
                 }
             } finally {
@@ -400,6 +522,11 @@ class RadminVpnService : VpnService() {
     }
 
     override fun onDestroy() {
+        disconnected = true
+        networkChangeGeneration.incrementAndGet()
+        networkReconnectJob?.cancel()
+        networkReconnectJob = null
+        stopNetworkMonitor()
         val stale: Thread? = synchronized(tunLock) { closeTunLocked() }
         val expected = EngineHost.engine
         val generation = serviceGeneration
@@ -475,6 +602,7 @@ class RadminVpnService : VpnService() {
         const val ACTION_RECONNECT = "com.rozsazoltan.radminvpn.RECONNECT"
         const val EXTRA_FROM_BOOT = "com.rozsazoltan.radminvpn.EXTRA_FROM_BOOT"
         private const val NETWORK_WAIT_MS = 60_000L
+        private const val NETWORK_SWITCH_SETTLE_MS = 500L
 
         fun ensureChannel(context: Context) {
             val localized = localizedContext(context, PreferencesStore(context).settings().language)

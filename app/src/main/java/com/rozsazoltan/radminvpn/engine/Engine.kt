@@ -40,6 +40,7 @@ class Engine(
     /** Cancellation flag handed to sockets: true once the engine must stop. */
     private val stopping = AtomicBoolean(false)
     private var controlThread: Thread? = null
+    @Volatile private var activeControl: Control? = null
 
     @Volatile private var phase = EngineState.Phase.STOPPED
     @Volatile private var error: String? = null
@@ -130,7 +131,11 @@ class Engine(
 
     fun stop() {
         stopping.set(true)
-        if (!running.getAndSet(false)) return
+        val wasRunning = running.getAndSet(false)
+        // Close the control socket before joining so a stale mobile/Wi-Fi socket
+        // cannot block the control thread on a dead write during network switches.
+        activeControl?.close()
+        if (!wasRunning) return
         synchronized(lock) { workers.values.forEach { it.cancel() } }
         controlThread?.interrupt()
         controlThread?.join(8000)
@@ -294,6 +299,7 @@ class Engine(
                     Protocol.login(loginName, latency, 4)
                 }
                 control = session
+                activeControl = session
                 latencyMs = session.latencyMs
                 val receiver = Protocol.Registration()
                 val members = Membership(id.rid)
@@ -371,6 +377,7 @@ class Engine(
                     a.done(CommandResult.Failed("control connection closed"))
                 }
                 active.clear()
+                if (activeControl === control) activeControl = null
                 control?.close()
                 synchronized(lock) {
                     workers.values.forEach { it.cancel() }
