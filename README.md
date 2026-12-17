@@ -34,7 +34,7 @@ favorites or run RTT probes.
 - **GitHub**: download the APK and `SHA256SUMS` from the
   [latest release](https://github.com/rozsazoltan/radminvpn-for-android/releases/latest).
   Run `sha256sum -c SHA256SUMS` in the download folder to verify the APK.
-- **F-Droid**: not listed yet. A submission metadata draft is in [`fdroid/metadata/com.rozsazoltan.radminvpn.yml`](fdroid/metadata/com.rozsazoltan.radminvpn.yml); to request listing, add that file to a merge request in F-Droid's `fdroiddata` repository (a GitLab account is required).
+- **F-Droid**: not listed yet. A submission metadata draft is in [`fdroid/metadata/net.datarose.radminvpn.yml`](fdroid/metadata/net.datarose.radminvpn.yml); to request listing, add that file to a merge request in F-Droid's `fdroiddata` repository (a GitLab account is required).
 
 <p>
   <a href="https://github.com/rozsazoltan/radminvpn-for-android"><img src="docs/badges/obtainium.svg" alt="Get it on Obtainium" width="196" height="56"></a>
@@ -88,7 +88,7 @@ mise manages the JDK; it does not replace Gradle.
 
 ## Versioning and releases
 
-F-Droid tracks normal `v<version>` release tags. The metadata draft in `fdroid/metadata/com.rozsazoltan.radminvpn.yml` uses `UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$`; the release workflow keeps its build entry and `CurrentVersion` fields in sync with each release before committing the version bump.
+F-Droid tracks normal `v<version>` release tags. The metadata draft in `fdroid/metadata/net.datarose.radminvpn.yml` uses `UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$`; the release workflow keeps its build entry and `CurrentVersion` fields in sync with each release before committing the version bump.
 
 Versions use CalVer: `YYYY.M.PATCH` for `versionName` and `YYYYMMPPP` for
 `versionCode`. The patch starts at 0 each month and increases with every release.
@@ -153,7 +153,7 @@ the system option follows Android. All locale string files must keep identical
 keys and placeholders, enforced by `LocalizationTest`.
 
 The VPN engine is pure Kotlin in
-`app/src/main/java/com/rozsazoltan/radminvpn/engine/` and has no Android
+`app/src/main/java/net/datarose/radminvpn/engine/` and has no Android
 dependencies. The identity credential is stored only in Keystore-backed
 `EncryptedSharedPreferences`.
 

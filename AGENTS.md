@@ -8,7 +8,7 @@ Kotlin in `engine/` with no JNI and no Android imports.
 
 ## Project layout
 
-- `app/src/main/java/com/rozsazoltan/radminvpn/model/Models.kt`: UI snapshot,
+- `app/src/main/java/net/datarose/radminvpn/model/Models.kt`: UI snapshot,
   network view and settings.
 - `engine/`: pure Kotlin protocol engine. `Wire` (TLV), `Crypto`
   (CChannel/RSession/SH), `Protocol` (login, membership, network operations),

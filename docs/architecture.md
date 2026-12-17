@@ -2,7 +2,7 @@
 
 The app is one Android module with three layers.
 
-## Engine (`app/src/main/java/com/rozsazoltan/radminvpn/engine/`)
+## Engine (`app/src/main/java/net/datarose/radminvpn/engine/`)
 
 Pure Kotlin with no Android imports, tested on the JVM. It implements the
 Radmin VPN wire protocol: TLV wire format, RSA/SH handshake, encrypted channels,

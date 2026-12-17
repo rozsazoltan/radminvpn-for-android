@@ -4,7 +4,7 @@ import pathlib
 import re
 import sys
 
-METADATA = pathlib.Path(__file__).resolve().parent.parent / "fdroid" / "metadata" / "com.rozsazoltan.radminvpn.yml"
+METADATA = pathlib.Path(__file__).resolve().parent.parent / "fdroid" / "metadata" / "net.datarose.radminvpn.yml"
 VERSION_RE = re.compile(r"\d+\.\d+\.\d+")
 CODE_RE = re.compile(r"\d+")
 
