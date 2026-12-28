@@ -1,0 +1,9 @@
+Connect your Android phone to a Radmin VPN network. For example, you can open a web server running on your home computer by entering its VPN address in your phone’s browser.
+
+Join a network by name and enter a password if the network is private. The Connect screen shows your VPN address and the networks you’ve joined. Expand a network to see its members, their online status and their VPN addresses.
+
+In Settings, you can change your device name, choose a language, and configure automatic connections and retries.
+
+Only traffic to Radmin VPN addresses goes through the tunnel. This app does not route your general internet traffic through a VPN.
+
+This unofficial client requires the proprietary Radmin VPN service. It is not affiliated with or endorsed by Famatech.
