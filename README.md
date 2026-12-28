@@ -34,11 +34,12 @@ favorites or run RTT probes.
 - **GitHub**: download the APK and `SHA256SUMS` from the
   [latest release](https://github.com/rozsazoltan/radminvpn-for-android/releases/latest).
   Run `sha256sum -c SHA256SUMS` in the download folder to verify the APK.
-- **F-Droid**: not listed yet. A submission metadata draft is in [`fdroid/metadata/net.datarose.radminvpn.yml`](fdroid/metadata/net.datarose.radminvpn.yml); to request listing, add that file to a merge request in F-Droid's `fdroiddata` repository (a GitLab account is required).
+- **F-Droid**: not listed yet. The submission is pending in the [fdroiddata merge request !64691](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64691); the metadata draft is in [`fdroid/metadata/net.datarose.radminvpn.yml`](fdroid/metadata/net.datarose.radminvpn.yml).
 
 <p>
   <a href="https://github.com/rozsazoltan/radminvpn-for-android"><img src="docs/badges/obtainium.svg" alt="Get it on Obtainium" width="196" height="56"></a>
   <a href="https://github.com/rozsazoltan/radminvpn-for-android/releases/latest"><img src="docs/badges/github.svg" alt="Direct APK on GitHub" width="196" height="56"></a>
+  <a href="https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64691"><img src="docs/badges/fdroid.svg" alt="Add repo on F-Droid" width="196" height="56"></a>
 </p>
 
 ## Screenshots
