@@ -34,7 +34,7 @@ favorites or run RTT probes.
 - **GitHub**: download the APK and `SHA256SUMS` from the
   [latest release](https://github.com/rozsazoltan/radminvpn-for-android/releases/latest).
   Run `sha256sum -c SHA256SUMS` in the download folder to verify the APK.
-- **F-Droid**: not listed yet.
+- **F-Droid**: not listed yet. A submission metadata draft is in [`fdroid/metadata/net.datarose.radminvpn.yml`](fdroid/metadata/net.datarose.radminvpn.yml); to request listing, add that file to a merge request in F-Droid's `fdroiddata` repository (a GitLab account is required).
 
 <p>
   <a href="https://github.com/rozsazoltan/radminvpn-for-android"><img src="docs/badges/obtainium.svg" alt="Get it on Obtainium" width="196" height="56"></a>
@@ -88,8 +88,13 @@ mise manages the JDK; it does not replace Gradle.
 
 ## Versioning and releases
 
-Versions use CalVer: `YYYY.M.PATCH` for `versionName` and `YYYYMMPPP` for
-`versionCode`. The patch starts at 0 each month and increases with every release.
+F-Droid tracks only stable `vYYYY.M.PATCH` tags. Only stable releases update
+`fdroid/metadata/net.datarose.radminvpn.yml`.
+
+The patch starts at 0 each UTC month. The `prerelease` input numbers previews
+of the next stable version, e.g. `v2026.12.10-1`, `v2026.12.10-2`, then
+`v2026.12.10` when unchecked in the same month. Each APK uses the greater
+of `YYYYMMPPP` and the previous `versionCode` plus one.
 The current values are committed explicitly; Gradle does not read the clock.
 
 Run the `release` workflow manually from `master`. It requires these repository
@@ -151,7 +156,7 @@ the system option follows Android. All locale string files must keep identical
 keys and placeholders, enforced by `LocalizationTest`.
 
 The VPN engine is pure Kotlin in
-`app/src/main/java/com/rozsazoltan/radminvpn/engine/` and has no Android
+`app/src/main/java/net/datarose/radminvpn/engine/` and has no Android
 dependencies. The identity credential is stored only in Keystore-backed
 `EncryptedSharedPreferences`.
 

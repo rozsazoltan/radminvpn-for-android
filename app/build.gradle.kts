@@ -15,11 +15,11 @@ val copyLegalDocs = tasks.register<Copy>("copyLegalDocs") {
 }
 
 android {
-    namespace = "com.rozsazoltan.radminvpn"
+    namespace = "net.datarose.radminvpn"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.rozsazoltan.radminvpn"
+        applicationId = "net.datarose.radminvpn"
         minSdk = 26
         targetSdk = 34
         versionCode = 202612008

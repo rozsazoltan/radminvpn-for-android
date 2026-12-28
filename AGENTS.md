@@ -8,7 +8,7 @@ Kotlin in `engine/` with no JNI and no Android imports.
 
 ## Project layout
 
-- `app/src/main/java/com/rozsazoltan/radminvpn/model/Models.kt`: UI snapshot,
+- `app/src/main/java/net/datarose/radminvpn/model/Models.kt`: UI snapshot,
   network view and settings.
 - `engine/`: pure Kotlin protocol engine. `Wire` (TLV), `Crypto`
   (CChannel/RSession/SH), `Protocol` (login, membership, network operations),
@@ -97,13 +97,16 @@ JDK 17 is the supported toolchain for AGP 8.5. The debug APK is written to
 
 ## Versioning and releases
 
-- `versionName` is CalVer `YYYY.M.PATCH`; `versionCode` is `YYYYMMPPP`.
+- `versionName` is CalVer `YYYY.M.PATCH` with optional numbered preview suffix
+  `-N`. `versionCode` is the greater of `YYYYMMPPP` and the previous code plus one.
 - Bump both explicitly with `python3 scripts/bump-version.py` (UTC date; pass
   `--date YYYY-MM-DD` when testing). Never derive versions from the build clock.
 - The manual `release` workflow on `master` bumps the version, builds a signed
   APK, commits the bump, tags it, publishes the GitHub release, and deletes its
   temporary workflow artifact. It requires the `RADMINVPN_*` signing secrets. The
-  optional `prerelease` input marks the release as a GitHub pre-release.
+  optional `prerelease` input marks the release as a GitHub pre-release. The
+  workflow updates the F-Droid metadata draft only for stable releases before
+  committing the release bump.
 - The manual `pr-build` workflow on `master` takes a PR number, builds
   `refs/pull/<n>/merge` with `versionName = "0.0.0"` in a job without secrets,
   then signs and publishes it from the trusted master checkout as the GitHub

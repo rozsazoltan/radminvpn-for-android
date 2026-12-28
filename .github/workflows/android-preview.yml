@@ -41,7 +41,7 @@ jobs:
           mkdir -p dist/android-preview
           cp app/build/outputs/apk/debug/app-debug.apk "dist/android-preview/radminvpn-$version-android-DEBUG-preview.apk"
           (cd dist/android-preview && sha256sum "radminvpn-$version-android-DEBUG-preview.apk" > SHA256SUMS)
-          printf '%s\n' 'TEST VERSION ONLY - NOT A PRODUCTION UPDATE' 'Android applicationId: com.rozsazoltan.radminvpn.debug' "Version: $version" 'This debug build installs separately from the original com.rozsazoltan.radminvpn.' 'Do not publish this as the production Android APK.' > dist/android-preview/README-FIRST.txt
+          printf '%s\n' 'TEST VERSION ONLY - NOT A PRODUCTION UPDATE' 'Android applicationId: net.datarose.radminvpn.debug' "Version: $version" 'This debug build installs separately from the original net.datarose.radminvpn.' 'Do not publish this as the production Android APK.' > dist/android-preview/README-FIRST.txt
           printf 'Source commit: %s\n' "$GITHUB_SHA" >> dist/android-preview/README-FIRST.txt
       - uses: actions/upload-artifact@v7
         with:
