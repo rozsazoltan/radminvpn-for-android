@@ -22,8 +22,8 @@ android {
         applicationId = "net.datarose.radminvpn"
         minSdk = 26
         targetSdk = 34
-        versionCode = 202612009
-        versionName = "2026.12.9"
+        versionCode = 202612010
+        versionName = "2026.12.10"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
