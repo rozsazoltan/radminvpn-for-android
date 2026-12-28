@@ -64,8 +64,15 @@ jobs:
           chmod 600 "$RUNNER_TEMP/radminvpn-signing.properties"
       - name: Bump CalVer
         id: version
+        env:
+          PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          read -r version code <<< "$(python3 scripts/bump-version.py)"
+          args=()
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--prerelease)
+          fi
+          result="$(python3 scripts/bump-version.py "${args[@]}")"
+          read -r version code <<< "$result"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
       - name: Build signed release
@@ -89,6 +96,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
       - name: Sync F-Droid metadata
+        if: ${{ !inputs.prerelease }}
         env:
           VERSION: ${{ steps.version.outputs.version }}
           CODE: ${{ steps.version.outputs.code }}

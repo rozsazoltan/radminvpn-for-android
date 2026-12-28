@@ -37,10 +37,10 @@ enum class UpdateDecision {
 
 /** Pure release parsing, comparison and checksum helpers. */
 object Updates {
-    private val CALVER = Regex("""^v(\d{4})\.(\d{1,2})\.(\d{1,3})$""")
+    private val CALVER = Regex("""^v(\d{4})\.(\d{1,2})\.(\d{1,3})(?:-([1-9]\d{0,8}))?$""")
     private val CHECKSUM = Regex("""^([0-9a-fA-F]{64})\s+\*?(.+)$""")
 
-    /** CalVer version names use `YYYY.M.PATCH`; the versionCode is `YYYYMMPPP`. */
+    /** CalVer base (YYYYMMPPP), not the APK install code after numbered previews. */
     fun parseVersionCode(versionName: String): Long? {
         val match = CALVER.matchEntire("v$versionName") ?: return null
         val year = match.groupValues[1].toInt()
@@ -79,16 +79,25 @@ object Updates {
         )
     }
 
+    // Tags do not carry the APK install code. Sort previews numerically before stable.
+    private val releaseOrder = compareBy<String> { parseVersionCode(it) }
+        .thenBy { it.substringAfter('-', "").toIntOrNull() ?: Int.MAX_VALUE }
+
     fun pick(releases: List<ReleaseInfo>, channel: UpdateChannel): ReleaseInfo? = releases
         .filter { !it.draft && !it.tag.startsWith("pr-") && it.apkAsset != null && it.versionCode != null }
-        .filter { channel == UpdateChannel.PRERELEASE || !it.prerelease }
-        .maxWithOrNull(compareBy<ReleaseInfo>({ it.versionCode ?: 0L }, { it.publishedAt }))
+        .filter { channel == UpdateChannel.PRERELEASE || (!it.prerelease && '-' !in it.versionName) }
+        .maxWithOrNull(compareBy<ReleaseInfo, String>(releaseOrder) { it.versionName }.thenBy { it.publishedAt })
 
     fun decideUpdate(release: ReleaseInfo, installedVersionName: String, installedVersionCode: Long): UpdateDecision {
         val code = release.versionCode ?: return UpdateDecision.UP_TO_DATE
+        val comparison = if (parseVersionCode(installedVersionName) != null) {
+            releaseOrder.compare(release.versionName, installedVersionName)
+        } else {
+            code.compareTo(installedVersionCode)
+        }
         return when {
-            code > installedVersionCode -> UpdateDecision.AVAILABLE
-            code < installedVersionCode -> UpdateDecision.INSTALLED_NEWER
+            comparison > 0 -> UpdateDecision.AVAILABLE
+            comparison < 0 -> UpdateDecision.INSTALLED_NEWER
             release.versionName != installedVersionName -> UpdateDecision.AVAILABLE
             else -> UpdateDecision.UP_TO_DATE
         }

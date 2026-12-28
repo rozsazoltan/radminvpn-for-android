@@ -88,10 +88,13 @@ mise manages the JDK; it does not replace Gradle.
 
 ## Versioning and releases
 
-F-Droid tracks normal `v<version>` release tags. The metadata draft in `fdroid/metadata/net.datarose.radminvpn.yml` uses `UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$`; the release workflow keeps its build entry and `CurrentVersion` fields in sync with each release before committing the version bump.
+F-Droid tracks only stable `vYYYY.M.PATCH` tags. Only stable releases update
+`fdroid/metadata/net.datarose.radminvpn.yml`.
 
-Versions use CalVer: `YYYY.M.PATCH` for `versionName` and `YYYYMMPPP` for
-`versionCode`. The patch starts at 0 each month and increases with every release.
+The patch starts at 0 each UTC month. The `prerelease` input numbers previews
+of the next stable version, e.g. `v2026.12.10-1`, `v2026.12.10-2`, then
+`v2026.12.10` when unchecked in the same month. Each APK uses the greater
+of `YYYYMMPPP` and the previous `versionCode` plus one.
 The current values are committed explicitly; Gradle does not read the clock.
 
 Run the `release` workflow manually from `master`. It requires these repository
